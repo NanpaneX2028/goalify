@@ -1,0 +1,370 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:go_router/go_router.dart';
+import 'package:provider/provider.dart';
+import '../../../core/state/goal_provider.dart';
+import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_text_styles.dart';
+import '../../new_goal/services/ai_service.dart';
+import '../models/dashboard_models.dart';
+import '../widgets/daily_challenge_card.dart';
+import '../widgets/dashboard_app_bar.dart';
+import '../widgets/journey_map.dart';
+import '../widgets/main_goal_card.dart';
+
+class DashboardScreen extends StatefulWidget {
+  const DashboardScreen({super.key});
+
+  @override
+  State<DashboardScreen> createState() => _DashboardScreenState();
+}
+
+class _DashboardScreenState extends State<DashboardScreen> {
+  int _selectedNavIndex = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    SystemChrome.setSystemUIOverlayStyle(
+      const SystemUiOverlayStyle(
+        statusBarColor: Colors.transparent,
+        statusBarIconBrightness: Brightness.dark,
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Consumer<GoalProvider>(
+      builder: (context, goalProvider, child) {
+        return Scaffold(
+          backgroundColor: AppColors.background,
+          appBar: DashboardAppBar(user: goalProvider.user),
+          body: ListView(
+            padding: const EdgeInsets.only(bottom: 16),
+            children: [
+              const SizedBox(height: 8),
+
+              // Carte Objectif Principal
+              MainGoalCard(goal: goalProvider.mainGoal),
+
+              const SizedBox(height: 8),
+
+              // Journey Map dynamique avec explications des étapes
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: JourneyMap(
+                  steps: goalProvider.journeySteps,
+                  onStepTap: (stepId) {
+                    final step = goalProvider.journeySteps.firstWhere((s) => s.id == stepId);
+                    _showStepDetailsModal(context, goalProvider, step);
+                  },
+                ),
+              ),
+
+              const SizedBox(height: 16),
+
+              // Défi Quotidien dynamique
+              DailyChallengeCard(
+                challenge: goalProvider.dailyChallenge,
+                isCompleted: goalProvider.isChallengeCompletedToday,
+                onComplete: () {
+                  goalProvider.completeDailyChallenge();
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(
+                      content: Text('Défi du jour accompli ! +50 XP ⭐ & Streak préservé 🔥'),
+                      duration: Duration(seconds: 2),
+                    ),
+                  );
+                },
+              ),
+
+              const SizedBox(height: 8),
+            ],
+          ),
+          bottomNavigationBar: _buildBottomNav(),
+        );
+      },
+    );
+  }
+
+  void _showStepDetailsModal(BuildContext context, GoalProvider goalProvider, JourneyStep step) {
+    final aiService = AiService();
+    String? mentorTip;
+    bool isLoadingTip = false;
+
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: AppColors.surface,
+      isScrollControlled: true,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (ctx) => StatefulBuilder(
+        builder: (context, setStateModal) => Padding(
+          padding: EdgeInsets.fromLTRB(24, 24, 24, 24 + MediaQuery.of(ctx).viewInsets.bottom),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  const Text('🎯', style: TextStyle(fontSize: 24)),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      step.title,
+                      style: AppTextStyles.title.copyWith(color: AppColors.onBackground, fontWeight: FontWeight.bold),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              Text(
+                step.description.isNotEmpty
+                    ? step.description
+                    : 'Suivez cette étape avec régularité pour progresser vers votre objectif principal.',
+                style: AppTextStyles.bodyMd.copyWith(color: AppColors.onSurfaceVariant, height: 1.4),
+              ),
+              const SizedBox(height: 16),
+
+              // ── Bouton Astuce Mentor ───────────────────────
+              if (mentorTip == null && !isLoadingTip)
+                OutlinedButton.icon(
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: AppColors.secondary,
+                    side: const BorderSide(color: AppColors.secondary),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                    minimumSize: const Size(double.infinity, 40),
+                  ),
+                  onPressed: () async {
+                    setStateModal(() => isLoadingTip = true);
+                    final tip = await aiService.getMilestoneTip(
+                      goalProvider.mainGoal.title,
+                      step.title,
+                      step.description,
+                    );
+                    setStateModal(() {
+                      mentorTip = tip;
+                      isLoadingTip = false;
+                    });
+                  },
+                  icon: const Icon(Icons.lightbulb_rounded, size: 18),
+                  label: const Text('💡 Demander une astuce au mentor', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
+                ),
+
+              if (isLoadingTip)
+                const Padding(
+                  padding: EdgeInsets.symmetric(vertical: 12),
+                  child: Center(
+                    child: SizedBox(
+                      width: 24,
+                      height: 24,
+                      child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.secondary),
+                    ),
+                  ),
+                ),
+
+              if (mentorTip != null)
+                Container(
+                  margin: const EdgeInsets.only(top: 8),
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFFFFBEB),
+                    borderRadius: BorderRadius.circular(10),
+                    border: Border.all(color: AppColors.secondary.withOpacity(0.4)),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          const Icon(Icons.auto_awesome, color: AppColors.secondary, size: 16),
+                          const SizedBox(width: 6),
+                          Text(
+                            'Conseil du Maître :',
+                            style: AppTextStyles.labelSm.copyWith(color: const Color(0xFFB45309), fontWeight: FontWeight.bold),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 6),
+                      Text(
+                        mentorTip!,
+                        style: AppTextStyles.bodySm.copyWith(color: AppColors.onBackground, fontStyle: FontStyle.italic, height: 1.3),
+                      ),
+                    ],
+                  ),
+                ),
+
+              const SizedBox(height: 20),
+
+              if (step.status == JourneyStepStatus.locked)
+                Container(
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: AppColors.surfaceContainerLow,
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: Row(
+                    children: [
+                      const Icon(Icons.lock_rounded, color: AppColors.onSurfaceVariant, size: 18),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          'Étape verrouillée. Validez les étapes précédentes pour y accéder.',
+                          style: AppTextStyles.bodySm.copyWith(color: AppColors.onSurfaceVariant),
+                        ),
+                      ),
+                    ],
+                  ),
+                )
+              else if (step.status != JourneyStepStatus.completed)
+                SizedBox(
+                  width: double.infinity,
+                  child: ElevatedButton(
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppColors.primary,
+                      foregroundColor: Colors.white,
+                      padding: const EdgeInsets.symmetric(vertical: 12),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                      elevation: 0,
+                    ),
+                    onPressed: () {
+                      Navigator.pop(ctx);
+                      goalProvider.completeStep(step.id);
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(
+                          content: Text('Étape validée ! +30 XP ⭐'),
+                          duration: Duration(seconds: 2),
+                        ),
+                      );
+                    },
+                    child: const Text('Valider cette étape (+30 XP)', style: TextStyle(fontWeight: FontWeight.bold)),
+                  ),
+                )
+              else
+                Container(
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFDCFCE7),
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: const Center(
+                    child: Text('Étape déjà complétée ✅', style: TextStyle(color: Color(0xFF166534), fontWeight: FontWeight.bold)),
+                  ),
+                ),
+              const SizedBox(height: 12),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildBottomNav() {
+    // Utilisation d'icônes Material 3 "rounded" plus modernes, fluides et gamifiées
+    final destinations = [
+      (icon: Icons.dashboard_rounded, label: 'Accueil'),
+      (icon: Icons.emoji_events_rounded, label: 'Ligue'),
+      (icon: Icons.flag_rounded, label: 'Objectifs'),
+      (icon: Icons.account_circle_rounded, label: 'Profil'),
+      (icon: Icons.tune_rounded, label: 'Réglages'),
+    ];
+
+    return Container(
+      decoration: const BoxDecoration(
+        border: Border(top: BorderSide(color: AppColors.outline)),
+        color: AppColors.surface,
+      ),
+      child: NavigationBar(
+        backgroundColor: AppColors.surface,
+        elevation: 0,
+        selectedIndex: _selectedNavIndex,
+        indicatorColor: AppColors.primary.withOpacity(0.1),
+        onDestinationSelected: (index) {
+          if (index == 1) {
+            _showComingSoonDialog(
+              'Ligues & Compétition',
+              'Affrontez des utilisateurs de même niveau de Bronze à Diamant. Cette fonctionnalité arrive très bientôt !',
+            );
+          } else if (index == 2) {
+            context.push('/goals');
+          } else if (index == 3) {
+            context.push('/profile');
+          } else if (index == 4) {
+            _showComingSoonDialog(
+              'Réglages & Compte',
+              'Gérez vos préférences, notifications et abonnements Premium. Bientôt disponible !',
+            );
+          } else {
+            setState(() => _selectedNavIndex = index);
+          }
+        },
+        destinations: destinations.map((dest) {
+          return NavigationDestination(
+            icon: Icon(dest.icon, color: AppColors.onSurfaceVariant),
+            selectedIcon: Icon(dest.icon, color: AppColors.primary),
+            label: dest.label,
+          );
+        }).toList(),
+        labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
+      ),
+    );
+  }
+
+  void _showComingSoonDialog(String title, String subtitle) {
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: AppColors.surface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (context) => Padding(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: 40,
+              height: 4,
+              decoration: BoxDecoration(
+                color: AppColors.outlineVariant,
+                borderRadius: BorderRadius.circular(2),
+              ),
+            ),
+            const SizedBox(height: 20),
+            const Text('🏆', style: TextStyle(fontSize: 40)),
+            const SizedBox(height: 12),
+            Text(
+              title,
+              style: AppTextStyles.title.copyWith(color: AppColors.onBackground, fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              subtitle,
+              textAlign: TextAlign.center,
+              style: AppTextStyles.bodyMd.copyWith(color: AppColors.onSurfaceVariant),
+            ),
+            const SizedBox(height: 24),
+            SizedBox(
+              width: double.infinity,
+              child: ElevatedButton(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColors.primary,
+                  foregroundColor: Colors.white,
+                  elevation: 0,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                ),
+                onPressed: () => Navigator.pop(context),
+                child: const Text('Compris !'),
+              ),
+            ),
+            const SizedBox(height: 12),
+          ],
+        ),
+      ),
+    );
+  }
+}

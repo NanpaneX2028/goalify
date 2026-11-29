@@ -1,0 +1,32 @@
+import 'package:go_router/go_router.dart';
+import '../../features/splash/screens/splash_screen.dart';
+import '../../features/dashboard/screens/dashboard_screen.dart';
+import '../../features/new_goal/screens/new_goal_screen.dart';
+import '../../features/goals/screens/goals_screen.dart';
+import '../../features/profile/screens/profile_screen.dart';
+
+final appRouter = GoRouter(
+  initialLocation: '/',
+  routes: [
+    GoRoute(
+      path: '/',
+      builder: (context, state) => const SplashScreen(),
+    ),
+    GoRoute(
+      path: '/dashboard',
+      builder: (context, state) => const DashboardScreen(),
+    ),
+    GoRoute(
+      path: '/create-goal',
+      builder: (context, state) => const NewGoalScreen(),
+    ),
+    GoRoute(
+      path: '/goals',
+      builder: (context, state) => const GoalsScreen(),
+    ),
+    GoRoute(
+      path: '/profile',
+      builder: (context, state) => const ProfileScreen(),
+    ),
+  ],
+);
