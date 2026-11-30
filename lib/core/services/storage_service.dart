@@ -11,6 +11,7 @@ class StorageService {
   static const String _dailyChallengeKey = 'daily_challenge';
   static const String _lastActiveDateKey = 'last_active_date';
   static const String _challengeCompletedKey = 'challenge_completed_date';
+  static const String _authTokenKey = 'auth_token';
 
   final SharedPreferences _prefs;
 
@@ -20,6 +21,12 @@ class StorageService {
     final prefs = await SharedPreferences.getInstance();
     return StorageService(prefs);
   }
+
+  // ── AUTH TOKEN ───────────────────────────────────────
+  String? getAuthToken() => _prefs.getString(_authTokenKey);
+  Future<void> saveAuthToken(String token) async => await _prefs.setString(_authTokenKey, token);
+  Future<void> clearAuthToken() async => await _prefs.remove(_authTokenKey);
+  bool get hasAuthToken => _prefs.getString(_authTokenKey) != null;
 
   // ── USER PROFILE ─────────────────────────────────────
   UserProfile loadUserProfile() {

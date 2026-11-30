@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import '../../../core/services/storage_service.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text_styles.dart';
 
@@ -67,7 +68,12 @@ class _SplashScreenState extends State<SplashScreen>
     await Future.delayed(const Duration(milliseconds: 400));
 
     if (mounted) {
-      context.go('/dashboard');
+      final storage = await StorageService.init();
+      if (storage.hasAuthToken) {
+        context.go('/dashboard');
+      } else {
+        context.go('/onboarding');
+      }
     }
   }
 
@@ -177,12 +183,10 @@ class _SplashScreenState extends State<SplashScreen>
     );
   }
 
-  // Logo G orbital flottant directement sur le fond sans cercle blanc
   Widget _buildMascot(Size size) {
     return Stack(
       alignment: Alignment.center,
       children: [
-        // Anneau lumineux extérieur
         Container(
           width: 180,
           height: 180,
@@ -194,8 +198,6 @@ class _SplashScreenState extends State<SplashScreen>
             ),
           ),
         ),
-
-        // Halo violet orbital en arrière-plan
         Container(
           width: 140,
           height: 140,
@@ -210,8 +212,6 @@ class _SplashScreenState extends State<SplashScreen>
             ],
           ),
         ),
-
-        // Le logo G orbital flottant en toute transparence (sans aucun fond blanc)
         Image.asset(
           'Assets/Logo G orbital aux teintes violettes.png',
           width: 140,
