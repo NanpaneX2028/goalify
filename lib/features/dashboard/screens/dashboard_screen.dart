@@ -7,7 +7,6 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../new_goal/services/ai_service.dart';
 import '../models/dashboard_models.dart';
-import '../widgets/daily_challenge_card.dart';
 import '../widgets/dashboard_app_bar.dart';
 import '../widgets/journey_map.dart';
 import '../widgets/main_goal_card.dart';
@@ -41,9 +40,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
           backgroundColor: AppColors.background,
           appBar: DashboardAppBar(user: goalProvider.user),
           body: ListView(
-            padding: const EdgeInsets.only(bottom: 16),
+            padding: const EdgeInsets.only(bottom: 24),
             children: [
-              const SizedBox(height: 8),
+              const SizedBox(height: 4),
 
               // Carte Objectif Principal
               MainGoalCard(goal: goalProvider.mainGoal),
@@ -62,24 +61,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 ),
               ),
 
-              const SizedBox(height: 16),
-
-              // Défi Quotidien dynamique
-              DailyChallengeCard(
-                challenge: goalProvider.dailyChallenge,
-                isCompleted: goalProvider.isChallengeCompletedToday,
-                onComplete: () {
-                  goalProvider.completeDailyChallenge();
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                      content: Text('Défi du jour accompli ! +50 XP ⭐ & Streak préservé 🔥'),
-                      duration: Duration(seconds: 2),
-                    ),
-                  );
-                },
-              ),
-
-              const SizedBox(height: 8),
+              const SizedBox(height: 12),
             ],
           ),
           bottomNavigationBar: _buildBottomNav(),
@@ -98,7 +80,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
       backgroundColor: AppColors.surface,
       isScrollControlled: true,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
       builder: (ctx) => StatefulBuilder(
         builder: (context, setStateModal) => Padding(
@@ -109,7 +91,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
             children: [
               Row(
                 children: [
-                  const Text('🎯', style: TextStyle(fontSize: 24)),
+                  const Text('🎯', style: TextStyle(fontSize: 26)),
                   const SizedBox(width: 10),
                   Expanded(
                     child: Text(
@@ -128,14 +110,14 @@ class _DashboardScreenState extends State<DashboardScreen> {
               ),
               const SizedBox(height: 16),
 
-              // ── Bouton Astuce Mentor ───────────────────────
+              // Bouton Astuce Mentor
               if (mentorTip == null && !isLoadingTip)
                 OutlinedButton.icon(
                   style: OutlinedButton.styleFrom(
                     foregroundColor: AppColors.secondary,
                     side: const BorderSide(color: AppColors.secondary),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-                    minimumSize: const Size(double.infinity, 40),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                    minimumSize: const Size(double.infinity, 42),
                   ),
                   onPressed: () async {
                     setStateModal(() => isLoadingTip = true);
@@ -168,10 +150,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
               if (mentorTip != null)
                 Container(
                   margin: const EdgeInsets.only(top: 8),
-                  padding: const EdgeInsets.all(12),
+                  padding: const EdgeInsets.all(14),
                   decoration: BoxDecoration(
                     color: const Color(0xFFFFFBEB),
-                    borderRadius: BorderRadius.circular(10),
+                    borderRadius: BorderRadius.circular(14),
                     border: Border.all(color: AppColors.secondary.withOpacity(0.4)),
                   ),
                   child: Column(
@@ -200,10 +182,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
 
               if (step.status == JourneyStepStatus.locked)
                 Container(
-                  padding: const EdgeInsets.all(12),
+                  padding: const EdgeInsets.all(14),
                   decoration: BoxDecoration(
                     color: AppColors.surfaceContainerLow,
-                    borderRadius: BorderRadius.circular(8),
+                    borderRadius: BorderRadius.circular(12),
                   ),
                   child: Row(
                     children: [
@@ -225,8 +207,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppColors.primary,
                       foregroundColor: Colors.white,
-                      padding: const EdgeInsets.symmetric(vertical: 12),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                      padding: const EdgeInsets.symmetric(vertical: 14),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                       elevation: 0,
                     ),
                     onPressed: () {
@@ -234,7 +216,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       goalProvider.completeStep(step.id);
                       ScaffoldMessenger.of(context).showSnackBar(
                         const SnackBar(
-                          content: Text('Étape validée ! +30 XP ⭐'),
+                          content: Text('Étape validée ! +30 XP ⭐ & Streak mis à jour 🔥'),
                           duration: Duration(seconds: 2),
                         ),
                       );
@@ -244,10 +226,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 )
               else
                 Container(
-                  padding: const EdgeInsets.all(12),
+                  padding: const EdgeInsets.all(14),
                   decoration: BoxDecoration(
                     color: const Color(0xFFDCFCE7),
-                    borderRadius: BorderRadius.circular(8),
+                    borderRadius: BorderRadius.circular(12),
                   ),
                   child: const Center(
                     child: Text('Étape déjà complétée ✅', style: TextStyle(color: Color(0xFF166534), fontWeight: FontWeight.bold)),
@@ -262,7 +244,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
   }
 
   Widget _buildBottomNav() {
-    // Utilisation d'icônes Material 3 "rounded" plus modernes, fluides et gamifiées
     final destinations = [
       (icon: Icons.dashboard_rounded, label: 'Accueil'),
       (icon: Icons.emoji_events_rounded, label: 'Ligue'),
@@ -272,42 +253,52 @@ class _DashboardScreenState extends State<DashboardScreen> {
     ];
 
     return Container(
-      decoration: const BoxDecoration(
-        border: Border(top: BorderSide(color: AppColors.outline)),
+      margin: const EdgeInsets.only(left: 16, right: 16, bottom: 16, top: 4),
+      decoration: BoxDecoration(
         color: AppColors.surface,
+        borderRadius: BorderRadius.circular(30),
+        boxShadow: [
+          BoxShadow(
+            color: AppColors.primary.withOpacity(0.12),
+            blurRadius: 20,
+            spreadRadius: 2,
+            offset: const Offset(0, 6),
+          ),
+        ],
       ),
-      child: NavigationBar(
-        backgroundColor: AppColors.surface,
-        elevation: 0,
-        selectedIndex: _selectedNavIndex,
-        indicatorColor: AppColors.primary.withOpacity(0.1),
-        onDestinationSelected: (index) {
-          if (index == 1) {
-            _showComingSoonDialog(
-              'Ligues & Compétition',
-              'Affrontez des utilisateurs de même niveau de Bronze à Diamant. Cette fonctionnalité arrive très bientôt !',
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(30),
+        child: NavigationBar(
+          backgroundColor: AppColors.surface,
+          elevation: 0,
+          height: 64,
+          selectedIndex: _selectedNavIndex,
+          indicatorColor: AppColors.primary.withOpacity(0.12),
+          onDestinationSelected: (index) {
+            if (index == 1) {
+              _showComingSoonDialog(
+                'Ligues & Compétition',
+                'Affrontez des utilisateurs de même niveau de Bronze à Diamant. Cette fonctionnalité arrive très bientôt !',
+              );
+            } else if (index == 2) {
+              context.push('/goals');
+            } else if (index == 3) {
+              context.push('/profile');
+            } else if (index == 4) {
+              context.push('/settings');
+            } else {
+              setState(() => _selectedNavIndex = index);
+            }
+          },
+          destinations: destinations.map((dest) {
+            return NavigationDestination(
+              icon: Icon(dest.icon, color: AppColors.onSurfaceVariant),
+              selectedIcon: Icon(dest.icon, color: AppColors.primary),
+              label: dest.label,
             );
-          } else if (index == 2) {
-            context.push('/goals');
-          } else if (index == 3) {
-            context.push('/profile');
-          } else if (index == 4) {
-            _showComingSoonDialog(
-              'Réglages & Compte',
-              'Gérez vos préférences, notifications et abonnements Premium. Bientôt disponible !',
-            );
-          } else {
-            setState(() => _selectedNavIndex = index);
-          }
-        },
-        destinations: destinations.map((dest) {
-          return NavigationDestination(
-            icon: Icon(dest.icon, color: AppColors.onSurfaceVariant),
-            selectedIcon: Icon(dest.icon, color: AppColors.primary),
-            label: dest.label,
-          );
-        }).toList(),
-        labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
+          }).toList(),
+          labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
+        ),
       ),
     );
   }
@@ -317,7 +308,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
       context: context,
       backgroundColor: AppColors.surface,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
       builder: (context) => Padding(
         padding: const EdgeInsets.all(24),
@@ -354,7 +345,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   foregroundColor: Colors.white,
                   elevation: 0,
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(8),
+                    borderRadius: BorderRadius.circular(12),
                   ),
                 ),
                 onPressed: () => Navigator.pop(context),

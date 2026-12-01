@@ -44,8 +44,7 @@ class _LoginScreenState extends State<LoginScreen> {
         final goalProvider = context.read<GoalProvider>();
         final storage = await StorageService.init();
         await storage.saveAuthToken(result.token);
-        await storage.saveUserProfile(result.user);
-        goalProvider.addXp(0);
+        await goalProvider.onUserAuthenticated(result.user, isNewUser: false);
 
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(

@@ -293,7 +293,7 @@ class _NewGoalScreenState extends State<NewGoalScreen> {
               ),
               child: ClipOval(
                 child: Image.asset(
-                  'Assets/Renard mascotte en hoodie violet.png',
+                  'Assets/Pose 2.png',
                   width: 100,
                   height: 100,
                   fit: BoxFit.cover,

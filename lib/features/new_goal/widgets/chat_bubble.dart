@@ -27,7 +27,7 @@ class MentorBubble extends StatelessWidget {
             ),
             child: ClipOval(
               child: Image.asset(
-                'Assets/Renard mascotte en hoodie violet.png',
+                'Assets/Pose 2.png',
                 width: 38,
                 height: 38,
                 fit: BoxFit.cover,
@@ -213,7 +213,7 @@ class _LoadingBubbleState extends State<LoadingBubble>
             ),
             child: ClipOval(
               child: Image.asset(
-                'Assets/Renard mascotte en hoodie violet.png',
+                'Assets/Pose 2.png',
                 width: 38,
                 height: 38,
                 fit: BoxFit.cover,

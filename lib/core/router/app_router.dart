@@ -7,6 +7,8 @@ import '../../features/dashboard/screens/dashboard_screen.dart';
 import '../../features/new_goal/screens/new_goal_screen.dart';
 import '../../features/goals/screens/goals_screen.dart';
 import '../../features/profile/screens/profile_screen.dart';
+import '../../features/settings/screens/settings_screen.dart';
+import '../../features/paywall/screens/paywall_screen.dart';
 
 final appRouter = GoRouter(
   initialLocation: '/',
@@ -42,6 +44,14 @@ final appRouter = GoRouter(
     GoRoute(
       path: '/profile',
       builder: (context, state) => const ProfileScreen(),
+    ),
+    GoRoute(
+      path: '/settings',
+      builder: (context, state) => const SettingsScreen(),
+    ),
+    GoRoute(
+      path: '/paywall',
+      builder: (context, state) => const PaywallScreen(),
     ),
   ],
 );

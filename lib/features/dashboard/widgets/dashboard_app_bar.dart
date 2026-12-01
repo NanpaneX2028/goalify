@@ -9,109 +9,152 @@ class DashboardAppBar extends StatelessWidget implements PreferredSizeWidget {
   const DashboardAppBar({super.key, required this.user});
 
   @override
-  Size get preferredSize => const Size.fromHeight(kToolbarHeight);
+  Size get preferredSize => const Size.fromHeight(68);
 
   @override
   Widget build(BuildContext context) {
-    return AppBar(
-      backgroundColor: AppColors.surface,
-      elevation: 0,
-      titleSpacing: 16,
-      bottom: PreferredSize(
-        preferredSize: const Size.fromHeight(1),
-        child: Container(height: 1, color: AppColors.outline),
+    return Container(
+      color: AppColors.background,
+      padding: EdgeInsets.only(
+        top: MediaQuery.of(context).padding.top + 6,
+        left: 16,
+        right: 16,
+        bottom: 6,
       ),
-      automaticallyImplyLeading: false,
-      title: Row(
+      child: Row(
         children: [
-          CircleAvatar(
-            radius: 18,
-            backgroundColor: AppColors.surfaceVariant,
-            child: Text(
-              user.name.isNotEmpty ? user.name.substring(0, 1) : 'A',
-              style: AppTextStyles.title.copyWith(
-                color: AppColors.primary,
-                fontWeight: FontWeight.w700,
-                fontSize: 14,
+          // Mascot Avatar with soft glow ring
+          Container(
+            width: 42,
+            height: 42,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: AppColors.surface,
+              boxShadow: [
+                BoxShadow(
+                  color: AppColors.accentPurple.withOpacity(0.2),
+                  blurRadius: 10,
+                  offset: const Offset(0, 4),
+                ),
+              ],
+              border: Border.all(color: AppColors.accentPurple.withOpacity(0.3), width: 1.5),
+            ),
+            child: ClipOval(
+              child: Image.asset(
+                'Assets/Renard mascotte en hoodie violet.png',
+                fit: BoxFit.cover,
+                errorBuilder: (_, __, ___) => Center(
+                  child: Text(
+                    user.name.isNotEmpty ? user.name.substring(0, 1) : 'A',
+                    style: const TextStyle(fontWeight: FontWeight.bold, color: AppColors.primary),
+                  ),
+                ),
               ),
             ),
           ),
-          const SizedBox(width: 8),
-          Flexible(
+          const SizedBox(width: 10),
+
+          // User Greeting & Level Badge
+          Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
+              mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Text(
-                  'LEVEL ${user.level}',
-                  style: AppTextStyles.labelSm.copyWith(
-                    color: AppColors.onSurfaceVariant,
-                    fontSize: 9,
-                    letterSpacing: 1.0,
-                  ),
+                Row(
+                  children: [
+                    Text(
+                      'Hey, ${user.name} !',
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTextStyles.title.copyWith(
+                        color: AppColors.onBackground,
+                        fontWeight: FontWeight.bold,
+                        fontSize: 16,
+                      ),
+                    ),
+                    const SizedBox(width: 6),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                      decoration: BoxDecoration(
+                        color: AppColors.primary,
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: Text(
+                        'Lvl ${user.level}',
+                        style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.bold),
+                      ),
+                    ),
+                  ],
                 ),
                 Text(
-                  user.name,
-                  overflow: TextOverflow.ellipsis,
-                  maxLines: 1,
-                  style: AppTextStyles.title.copyWith(
-                    color: AppColors.onBackground,
-                    fontSize: 15,
+                  'Gardons le cap aujourd\'hui !',
+                  style: AppTextStyles.bodySm.copyWith(
+                    color: AppColors.onSurfaceVariant,
+                    fontSize: 11,
                   ),
                 ),
               ],
             ),
           ),
+
+          // Gamified Stat Pills (Streak 🔥 & XP ⭐)
+          _GamifiedStatPill(
+            icon: '🔥',
+            value: '${user.streakDays}j',
+            color: const Color(0xFFF97316),
+            bgColor: const Color(0xFFFFF7ED),
+          ),
+          const SizedBox(width: 6),
+          _GamifiedStatPill(
+            icon: '⭐',
+            value: '${user.xpPoints}',
+            color: AppColors.secondary,
+            bgColor: const Color(0xFFFFFBEB),
+          ),
         ],
       ),
-      actions: [
-        _StatBadge(
-          icon: '🔥',
-          value: '${user.streakDays}',
-          color: const Color(0xFFEA580C),
-        ),
-        const SizedBox(width: 6),
-        _StatBadge(
-          icon: '⭐',
-          value: '${user.xpPoints}',
-          color: AppColors.secondary,
-        ),
-        const SizedBox(width: 12),
-      ],
     );
   }
 }
 
-class _StatBadge extends StatelessWidget {
+class _GamifiedStatPill extends StatelessWidget {
   final String icon;
   final String value;
   final Color color;
+  final Color bgColor;
 
-  const _StatBadge({
+  const _GamifiedStatPill({
     required this.icon,
     required this.value,
     required this.color,
+    required this.bgColor,
   });
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
       decoration: BoxDecoration(
-        color: color.withOpacity(0.08),
+        color: bgColor,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: color.withOpacity(0.2)),
+        border: Border.all(color: color.withOpacity(0.3), width: 1),
+        boxShadow: [
+          BoxShadow(
+            color: color.withOpacity(0.08),
+            blurRadius: 6,
+            offset: const Offset(0, 2),
+          ),
+        ],
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(icon, style: const TextStyle(fontSize: 12)),
-          const SizedBox(width: 3),
+          Text(icon, style: const TextStyle(fontSize: 13)),
+          const SizedBox(width: 4),
           Text(
             value,
             style: AppTextStyles.labelMd.copyWith(
               color: color,
-              fontWeight: FontWeight.w700,
+              fontWeight: FontWeight.w800,
               fontSize: 12,
             ),
           ),

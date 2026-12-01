@@ -47,8 +47,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
         final goalProvider = context.read<GoalProvider>();
         final storage = await StorageService.init();
         await storage.saveAuthToken(result.token);
-        await storage.saveUserProfile(result.user);
-        goalProvider.addXp(0);
+        await goalProvider.onUserAuthenticated(result.user, isNewUser: true);
 
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(

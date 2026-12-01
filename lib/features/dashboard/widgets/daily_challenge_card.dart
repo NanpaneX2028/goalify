@@ -20,23 +20,39 @@ class DailyChallengeCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: isCompleted ? const Color(0xFF1E293B) : AppColors.primary,
-        borderRadius: BorderRadius.circular(16),
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: isCompleted ? const Color(0xFF86EFAC) : AppColors.outline),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.04),
+            blurRadius: 12,
+            offset: const Offset(0, 4),
+          ),
+        ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // ── Ligne 1 : Label + Status/Timer ─────────────────
+          // Header Row: Label + Timer
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                'DÉFI QUOTIDIEN',
-                style: AppTextStyles.labelSm.copyWith(
-                  color: AppColors.secondary,
-                  letterSpacing: 1.2,
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFFEF3C7),
+                  borderRadius: BorderRadius.circular(20),
+                ),
+                child: Text(
+                  '⚡ DÉFI QUOTIDIEN',
+                  style: AppTextStyles.labelSm.copyWith(
+                    color: const Color(0xFFB45309),
+                    fontWeight: FontWeight.bold,
+                    letterSpacing: 0.8,
+                  ),
                 ),
               ),
               Flexible(
@@ -44,18 +60,18 @@ class DailyChallengeCard extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Icon(
-                      isCompleted ? Icons.check_circle : Icons.access_time,
-                      color: isCompleted ? const Color(0xFF22C55E) : Colors.white.withOpacity(0.6),
-                      size: 14,
+                      isCompleted ? Icons.check_circle_rounded : Icons.access_time_rounded,
+                      color: isCompleted ? AppColors.tertiary : AppColors.onSurfaceVariant,
+                      size: 15,
                     ),
                     const SizedBox(width: 4),
                     Flexible(
                       child: Text(
-                        isCompleted ? 'Complété aujourd\'hui !' : 'Restant : ${challenge.timeRemaining}',
+                        isCompleted ? 'Complété !' : 'Restant : ${challenge.timeRemaining}',
                         overflow: TextOverflow.ellipsis,
                         style: AppTextStyles.bodySm.copyWith(
-                          color: isCompleted ? const Color(0xFF22C55E) : Colors.white.withOpacity(0.6),
-                          fontWeight: isCompleted ? FontWeight.w600 : FontWeight.normal,
+                          color: isCompleted ? AppColors.tertiary : AppColors.onSurfaceVariant,
+                          fontWeight: isCompleted ? FontWeight.bold : FontWeight.normal,
                           fontSize: 11,
                         ),
                       ),
@@ -66,51 +82,51 @@ class DailyChallengeCard extends StatelessWidget {
             ],
           ),
 
-          const SizedBox(height: 10),
+          const SizedBox(height: 12),
 
-          // ── Ligne 2 : Titre du défi ──────────────────────
+          // Title
           Text(
             challenge.title,
             style: AppTextStyles.headlineSm.copyWith(
-              color: Colors.white,
-              fontWeight: FontWeight.w700,
+              color: AppColors.onBackground,
+              fontWeight: FontWeight.bold,
+              fontSize: 16,
             ),
           ),
 
-          const SizedBox(height: 12),
+          const SizedBox(height: 14),
 
-          // ── Ligne 3 : Badges + Actions ────────────────────
-          // Wrap empêche les overflows d'écran sur les téléphones étroits
+          // Footer Row: Badges + Action Buttons
           Wrap(
             spacing: 8,
             runSpacing: 8,
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
               _ChipBadge(
-                icon: isCompleted ? Icons.check : Icons.bolt,
+                icon: isCompleted ? Icons.check_rounded : Icons.bolt_rounded,
                 label: isCompleted ? 'Gain : +${challenge.xpReward} XP' : '+${challenge.xpReward} XP',
-                iconColor: AppColors.secondary,
-                textColor: Colors.white,
-                bgColor: Colors.white.withOpacity(0.12),
+                iconColor: const Color(0xFFB45309),
+                textColor: AppColors.onBackground,
+                bgColor: const Color(0xFFFEF3C7),
               ),
               if (challenge.hasStreakProtection)
                 _ChipBadge(
                   icon: Icons.shield_outlined,
                   label: 'Protection Série',
-                  iconColor: Colors.white.withOpacity(0.7),
-                  textColor: Colors.white.withOpacity(0.7),
-                  bgColor: Colors.white.withOpacity(0.08),
+                  iconColor: AppColors.accentPurple,
+                  textColor: AppColors.onBackground,
+                  bgColor: const Color(0xFFF3E8FF),
                 ),
               if (!isCompleted)
                 ElevatedButton(
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.secondary,
-                    foregroundColor: Colors.black,
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                    backgroundColor: AppColors.primary,
+                    foregroundColor: Colors.white,
+                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
                     minimumSize: Size.zero,
                     tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(8),
+                      borderRadius: BorderRadius.circular(12),
                     ),
                     elevation: 0,
                   ),
@@ -124,30 +140,29 @@ class DailyChallengeCard extends StatelessWidget {
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF22C55E).withOpacity(0.2),
-                    borderRadius: BorderRadius.circular(8),
-                    border: Border.all(color: const Color(0xFF22C55E)),
+                    color: const Color(0xFFDCFCE7),
+                    borderRadius: BorderRadius.circular(10),
+                    border: Border.all(color: const Color(0xFF86EFAC)),
                   ),
                   child: const Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Icon(Icons.check, color: Color(0xFF22C55E), size: 14),
+                      Icon(Icons.check_rounded, color: Color(0xFF166534), size: 14),
                       SizedBox(width: 4),
-                      Text('FAIT', style: TextStyle(color: Color(0xFF22C55E), fontWeight: FontWeight.bold, fontSize: 11)),
+                      Text('ACCOMPLI', style: TextStyle(color: Color(0xFF166534), fontWeight: FontWeight.bold, fontSize: 11)),
                     ],
                   ),
                 ),
               GestureDetector(
                 onTap: () => context.push('/create-goal'),
                 child: Container(
-                  width: 32,
-                  height: 32,
+                  width: 34,
+                  height: 34,
                   decoration: BoxDecoration(
-                    color: Colors.white.withOpacity(0.15),
-                    borderRadius: BorderRadius.circular(8),
-                    border: Border.all(color: Colors.white.withOpacity(0.2)),
+                    color: AppColors.surfaceVariant,
+                    borderRadius: BorderRadius.circular(10),
                   ),
-                  child: const Icon(Icons.add, color: Colors.white, size: 18),
+                  child: const Icon(Icons.add_rounded, color: AppColors.primary, size: 20),
                 ),
               ),
             ],
@@ -176,7 +191,7 @@ class _ChipBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
       decoration: BoxDecoration(
         color: bgColor,
         borderRadius: BorderRadius.circular(20),
@@ -184,13 +199,14 @@ class _ChipBadge extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, color: iconColor, size: 13),
-          const SizedBox(width: 3),
+          Icon(icon, color: iconColor, size: 14),
+          const SizedBox(width: 4),
           Text(
             label,
             style: AppTextStyles.labelSm.copyWith(
               color: textColor,
-              fontSize: 10,
+              fontSize: 11,
+              fontWeight: FontWeight.bold,
             ),
           ),
         ],

@@ -1,5 +1,4 @@
 import 'dart:convert';
-import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import '../config/app_config.dart';
 import '../../features/dashboard/models/dashboard_models.dart';
@@ -20,7 +19,7 @@ class AuthClientService {
         'email': email.trim(),
         'password': password,
       }),
-    ).timeout(const Duration(seconds: 8));
+    ).timeout(const Duration(seconds: 15));
 
     if (response.statusCode == 200) {
       final data = jsonDecode(response.body) as Map<String, dynamic>;
@@ -47,7 +46,7 @@ class AuthClientService {
         'email': email.trim(),
         'password': password,
       }),
-    ).timeout(const Duration(seconds: 8));
+    ).timeout(const Duration(seconds: 15));
 
     if (response.statusCode == 201 || response.statusCode == 200) {
       final data = jsonDecode(response.body) as Map<String, dynamic>;

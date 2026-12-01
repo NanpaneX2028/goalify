@@ -10,8 +10,6 @@ class GoalProvider extends ChangeNotifier {
   MainGoal _mainGoal = MockData.mainGoal;
   List<MainGoal> _allGoals = [MockData.mainGoal];
   List<JourneyStep> _journeySteps = MockData.journeySteps;
-  DailyChallenge _dailyChallenge = MockData.dailyChallenge;
-  bool _isChallengeCompletedToday = false;
 
   GoalProvider(this._storageService) {
     _loadState();
@@ -22,48 +20,68 @@ class GoalProvider extends ChangeNotifier {
   MainGoal get mainGoal => _mainGoal;
   List<MainGoal> get allGoals => _allGoals;
   List<JourneyStep> get journeySteps => _journeySteps;
-  DailyChallenge get dailyChallenge => _dailyChallenge;
-  bool get isChallengeCompletedToday => _isChallengeCompletedToday;
+  Map<String, int> get activityHistory => _storageService.loadActivityHistory();
 
   void _loadState() {
     _user = _storageService.loadUserProfile();
     _mainGoal = _storageService.loadMainGoal();
     _allGoals = _storageService.loadAllGoals();
     _journeySteps = _storageService.loadJourneySteps();
-    _dailyChallenge = _storageService.loadDailyChallenge();
-    _isChallengeCompletedToday = _storageService.isChallengeCompletedToday();
 
     if (_allGoals.isEmpty) {
       _allGoals = [_mainGoal];
       _storageService.saveAllGoals(_allGoals);
     }
 
-    _checkAndIncrementStreakOnLoad();
     notifyListeners();
   }
 
-  void _checkAndIncrementStreakOnLoad() {
-    final lastActiveStr = _storageService.getLastActiveDate();
-    final today = DateTime.now();
-    final todayStr = '${today.year}-${today.month.toString().padLeft(2, '0')}-${today.day.toString().padLeft(2, '0')}';
+  // ── REINITIALISER L'ETAT LORS D'UNE NOUVELLE CONNEXION/INSCRIPTION ──
+  Future<void> onUserAuthenticated(UserProfile authenticatedUser, {bool isNewUser = false}) async {
+    _user = authenticatedUser;
 
-    if (lastActiveStr == null) {
-      _storageService.updateLastActiveDate();
-      return;
+    if (isNewUser) {
+      _allGoals = [];
+      _mainGoal = const MainGoal(
+        id: 'initial_goal',
+        title: 'Créez votre 1er Objectif',
+        subtitle: 'Appuyez sur + pour démarrer avec votre mentor IA',
+        status: 'en_cours',
+        progress: 0.0,
+        stepsCompleted: 0,
+        stepsTotal: 1,
+        xpReward: 150,
+      );
+      _journeySteps = [
+        const JourneyStep(
+          id: '1',
+          title: 'Initialisation du Sanctuaire',
+          description: 'Discutez avec votre mentor IA pour définir votre première ambition.',
+          label: 'À FAIRE',
+          status: JourneyStepStatus.current,
+        ),
+      ];
+    } else {
+      _allGoals = _storageService.loadAllGoals();
+      _mainGoal = _storageService.loadMainGoal();
+      _journeySteps = _storageService.loadJourneySteps();
     }
 
-    if (lastActiveStr != todayStr) {
-      try {
-        final lastActive = DateTime.parse(lastActiveStr);
-        final differenceInDays = today.difference(lastActive).inDays;
-        if (differenceInDays > 1) {
-          _user = _user.copyWith(streakDays: 1);
-          _storageService.saveUserProfile(_user);
-        }
-      } catch (e) {
-        debugPrint('Error parsing last active date: $e');
-      }
-    }
+    await _storageService.saveUserProfile(_user);
+    await _storageService.saveMainGoal(_mainGoal);
+    await _storageService.saveAllGoals(_allGoals);
+    await _storageService.saveJourneySteps(_journeySteps);
+
+    notifyListeners();
+  }
+
+  Future<void> logout() async {
+    await _storageService.clearUserSession();
+    _user = MockData.user;
+    _mainGoal = MockData.mainGoal;
+    _allGoals = [MockData.mainGoal];
+    _journeySteps = MockData.journeySteps;
+    notifyListeners();
   }
 
   // ── ADD XP & LEVEL LOGIC ─────────────────────────────
@@ -84,31 +102,9 @@ class GoalProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  // ── COMPLETE DAILY CHALLENGE (+50 XP) ────────────────
-  Future<void> completeDailyChallenge() async {
-    if (_isChallengeCompletedToday) return;
-
-    _isChallengeCompletedToday = true;
-    await _storageService.markChallengeCompletedToday();
-
-    final lastActiveStr = _storageService.getLastActiveDate();
-    final todayStr = '${DateTime.now().year}-${DateTime.now().month.toString().padLeft(2, '0')}-${DateTime.now().day.toString().padLeft(2, '0')}';
-
-    if (lastActiveStr != todayStr) {
-      int newStreak = _user.streakDays + 1;
-      int newBest = newStreak > _user.bestStreakDays ? newStreak : _user.bestStreakDays;
-      _user = _user.copyWith(streakDays: newStreak, bestStreakDays: newBest);
-      await _storageService.updateLastActiveDate();
-    }
-
-    await addXp(_dailyChallenge.xpReward);
-  }
-
   // ── SET GOAL FROM SMART RESULT (XP dynamique selon complexité) ──────
   Future<void> setGoalFromSmartResult(SmartGoalResult smartResult) async {
     final String goalId = 'goal_${DateTime.now().millisecondsSinceEpoch}';
-
-    // Calcul dynamique de la valeur XP selon le nombre de jalons
     final int dynamicXpReward = 100 + (smartResult.milestones.length * 40);
 
     final newGoal = MainGoal(
@@ -184,7 +180,7 @@ class GoalProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  // ── BASCULER STATUT COMPLÉTÉ (XP Dynamique attribué) ─
+  // ── BASCULER STATUT COMPLÉTÉ ─────────────────────────
   Future<void> toggleGoalCompletion(String goalId) async {
     final index = _allGoals.indexWhere((g) => g.id == goalId);
     if (index == -1) return;
@@ -212,7 +208,6 @@ class GoalProvider extends ChangeNotifier {
     await _storageService.saveAllGoals(_allGoals);
 
     if (isNowComplete) {
-      // Attribution dynamique des XP de cet objectif spécifique
       await addXp(goal.xpReward);
     } else {
       notifyListeners();
@@ -228,8 +223,17 @@ class GoalProvider extends ChangeNotifier {
       if (_allGoals.isNotEmpty) {
         _mainGoal = _allGoals.first;
       } else {
-        _mainGoal = MockData.mainGoal;
-        _allGoals = [_mainGoal];
+        _mainGoal = const MainGoal(
+          id: 'initial_goal',
+          title: 'Créez votre 1er Objectif',
+          subtitle: 'Appuyez sur + pour démarrer avec votre mentor IA',
+          status: 'en_cours',
+          progress: 0.0,
+          stepsCompleted: 0,
+          stepsTotal: 1,
+          xpReward: 150,
+        );
+        _allGoals = [];
       }
       await _storageService.saveMainGoal(_mainGoal);
     }
@@ -238,7 +242,7 @@ class GoalProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  // ── COMPLETE A JOURNEY STEP (+30 XP) ──────────────────
+  // ── COMPLETE A JOURNEY STEP (+30 XP + Streak Increment on New Day) ──
   Future<void> completeStep(String stepId) async {
     final index = _journeySteps.indexWhere((s) => s.id == stepId);
     if (index == -1) return;
@@ -247,6 +251,21 @@ class GoalProvider extends ChangeNotifier {
 
     if (currentStep.status == JourneyStepStatus.locked || currentStep.status == JourneyStepStatus.completed) {
       return;
+    }
+
+    // 1. Enregistrer l'activité du jour
+    await _storageService.recordTodayActivity();
+
+    // 2. Gestion du Streak 🔥 : augmente uniquement sur un NOUVEAU jour
+    final today = DateTime.now();
+    final todayStr = '${today.year}-${today.month.toString().padLeft(2, '0')}-${today.day.toString().padLeft(2, '0')}';
+    final lastActiveStr = _storageService.getLastActiveDate();
+
+    if (lastActiveStr != todayStr) {
+      int newStreak = _user.streakDays + 1;
+      int newBest = newStreak > _user.bestStreakDays ? newStreak : _user.bestStreakDays;
+      _user = _user.copyWith(streakDays: newStreak, bestStreakDays: newBest);
+      await _storageService.updateLastActiveDate();
     }
 
     final updatedSteps = List<JourneyStep>.from(_journeySteps);

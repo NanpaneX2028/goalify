@@ -17,6 +17,7 @@ class ProfileScreen extends StatelessWidget {
         final allGoals = goalProvider.allGoals;
         final completedCount = allGoals.where((g) => g.status == 'complete').length;
         final activeGoal = goalProvider.mainGoal;
+        final activityMap = goalProvider.activityHistory;
 
         return Scaffold(
           backgroundColor: AppColors.background,
@@ -32,7 +33,7 @@ class ProfileScreen extends StatelessWidget {
               onPressed: () => context.go('/dashboard'),
             ),
             title: Text(
-              'Profil & ADN Goal-Setter',
+              'Profil & Statistiques',
               style: AppTextStyles.title.copyWith(color: AppColors.onBackground),
             ),
             centerTitle: true,
@@ -40,28 +41,15 @@ class ProfileScreen extends StatelessWidget {
           body: ListView(
             padding: const EdgeInsets.all(16),
             children: [
-              // ── En-tête Utilisateur ───────────────────────
               _buildUserHeader(user),
-
               const SizedBox(height: 16),
-
-              // ── Carte Progression Niveau & XP ─────────────
               _buildXpLevelCard(user),
-
               const SizedBox(height: 16),
-
-              // ── Grille 2x2 Statistiques Clés ─────────────
               _buildStatsGrid(user, completedCount, activeGoal),
-
               const SizedBox(height: 20),
 
-              // ── Carte Profil ADN Goal-Setter ──────────────
-              _buildAdnProfileCard(user),
-
-              const SizedBox(height: 20),
-
-              // ── Trophées & Badges ─────────────────────────
-              _buildBadgesSection(allGoals.length, user.streakDays, completedCount),
+              // ── Calendrier d'activité & Streak Style GitHub ────────────────
+              _buildStreakContributionCalendar(activityMap),
 
               const SizedBox(height: 24),
             ],
@@ -71,23 +59,42 @@ class ProfileScreen extends StatelessWidget {
     );
   }
 
-  // ── 1. En-tête Utilisateur ────────────────────────────────
   Widget _buildUserHeader(UserProfile user) {
     return Container(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(24),
         border: Border.all(color: AppColors.outline),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.04),
+            blurRadius: 12,
+            offset: const Offset(0, 4),
+          ),
+        ],
       ),
       child: Row(
         children: [
-          CircleAvatar(
-            radius: 32,
-            backgroundColor: AppColors.primary,
-            child: Text(
-              user.name.isNotEmpty ? user.name.substring(0, 1) : 'A',
-              style: const TextStyle(fontSize: 26, color: Colors.white, fontWeight: FontWeight.bold),
+          Container(
+            width: 64,
+            height: 64,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: AppColors.surfaceVariant,
+              border: Border.all(color: AppColors.accentPurple.withOpacity(0.3), width: 2),
+            ),
+            child: ClipOval(
+              child: Image.asset(
+                'Assets/Renard mascotte en hoodie violet.png',
+                fit: BoxFit.cover,
+                errorBuilder: (_, __, ___) => Center(
+                  child: Text(
+                    user.name.isNotEmpty ? user.name.substring(0, 1) : 'A',
+                    style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: AppColors.primary),
+                  ),
+                ),
+              ),
             ),
           ),
           const SizedBox(width: 16),
@@ -100,6 +107,7 @@ class ProfileScreen extends StatelessWidget {
                   style: AppTextStyles.headlineSm.copyWith(
                     color: AppColors.onBackground,
                     fontWeight: FontWeight.bold,
+                    fontSize: 20,
                   ),
                 ),
                 const SizedBox(height: 4),
@@ -113,10 +121,10 @@ class ProfileScreen extends StatelessWidget {
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      const Icon(Icons.bolt, color: AppColors.secondary, size: 14),
+                      const Icon(Icons.bolt_rounded, color: AppColors.secondary, size: 14),
                       const SizedBox(width: 4),
                       Text(
-                        'Niveau ${user.level} • ${user.adnProfileTitle}',
+                        'Niveau ${user.level} • Élève Goalify',
                         style: AppTextStyles.labelSm.copyWith(
                           color: const Color(0xFFB45309),
                           fontWeight: FontWeight.bold,
@@ -134,17 +142,23 @@ class ProfileScreen extends StatelessWidget {
     );
   }
 
-  // ── 2. Progression XP & Niveau ────────────────────────────
   Widget _buildXpLevelCard(UserProfile user) {
     final currentXpInLevel = user.xpInCurrentLevel;
     final remainingForNext = 100 - currentXpInLevel;
 
     return Container(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(20),
         border: Border.all(color: AppColors.outline),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.04),
+            blurRadius: 10,
+            offset: const Offset(0, 3),
+          ),
+        ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -157,28 +171,29 @@ class ProfileScreen extends StatelessWidget {
                 style: AppTextStyles.labelSm.copyWith(
                   color: AppColors.primary,
                   letterSpacing: 1.0,
+                  fontWeight: FontWeight.bold,
                 ),
               ),
               Text(
                 '${user.xpPoints} XP Total',
                 style: AppTextStyles.labelSm.copyWith(
-                  color: AppColors.onSurfaceVariant,
+                  color: AppColors.secondary,
                   fontWeight: FontWeight.bold,
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: 12),
           ClipRRect(
-            borderRadius: BorderRadius.circular(6),
+            borderRadius: BorderRadius.circular(8),
             child: LinearProgressIndicator(
               value: user.levelProgress,
-              minHeight: 10,
-              backgroundColor: AppColors.surfaceVariant,
+              minHeight: 12,
+              backgroundColor: AppColors.surfaceContainerLow,
               valueColor: const AlwaysStoppedAnimation<Color>(AppColors.secondary),
             ),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 10),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
@@ -203,7 +218,6 @@ class ProfileScreen extends StatelessWidget {
     );
   }
 
-  // ── 3. Grille de Statistiques (2x2) ────────────────────────
   Widget _buildStatsGrid(UserProfile user, int completedGoals, MainGoal activeGoal) {
     final activeProgressPercent = (activeGoal.progress * 100).round();
 
@@ -217,7 +231,7 @@ class ProfileScreen extends StatelessWidget {
                 title: 'Série Actuelle',
                 value: '${user.streakDays} jours',
                 subValue: 'Record : ${user.bestStreakDays} jours',
-                color: const Color(0xFFEA580C),
+                color: const Color(0xFFF97316),
               ),
             ),
             const SizedBox(width: 12),
@@ -227,7 +241,7 @@ class ProfileScreen extends StatelessWidget {
                 title: 'Objectifs Réussis',
                 value: '$completedGoals complétés',
                 subValue: 'Méthode SMART',
-                color: const Color(0xFF166534),
+                color: AppColors.tertiary,
               ),
             ),
           ],
@@ -260,16 +274,25 @@ class ProfileScreen extends StatelessWidget {
     );
   }
 
-  // ── 4. Carte Profil ADN Goal-Setter ───────────────────────
-  Widget _buildAdnProfileCard(UserProfile user) {
+  // ── CALENDRIER DE STREAK & ACTIVITÉ (STYLE GITHUB HEATMAP) ──────────
+  Widget _buildStreakContributionCalendar(Map<String, int> activityMap) {
+    final now = DateTime.now();
+    // Génère les 60 derniers jours (8 semaines)
+    final daysList = List.generate(56, (index) {
+      return now.subtract(Duration(days: 55 - index));
+    });
+
+    int totalValidations = activityMap.values.fold(0, (sum, count) => sum + count);
+
     return Container(
-      padding: const EdgeInsets.all(18),
+      padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: AppColors.primary,
-        borderRadius: BorderRadius.circular(16),
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: AppColors.outline),
         boxShadow: [
           BoxShadow(
-            color: AppColors.primary.withOpacity(0.2),
+            color: Colors.black.withOpacity(0.04),
             blurRadius: 12,
             offset: const Offset(0, 4),
           ),
@@ -280,174 +303,141 @@ class ProfileScreen extends StatelessWidget {
         children: [
           Row(
             children: [
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                decoration: BoxDecoration(
-                  color: AppColors.secondary,
-                  borderRadius: BorderRadius.circular(6),
-                ),
-                child: const Text(
-                  'PROFIL IA ADN',
-                  style: TextStyle(
-                    color: Colors.black,
-                    fontSize: 10,
-                    fontWeight: FontWeight.bold,
-                    letterSpacing: 1.0,
-                  ),
+              const Text('🔥', style: TextStyle(fontSize: 22)),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'CALENDRIER DE DISCIPLINE',
+                      style: AppTextStyles.labelSm.copyWith(
+                        color: AppColors.primary,
+                        letterSpacing: 1.2,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    Text(
+                      '$totalValidations étape${totalValidations > 1 ? 's' : ''} validée${totalValidations > 1 ? 's' : ''} sur les 8 dernières semaines',
+                      style: AppTextStyles.bodySm.copyWith(
+                        color: AppColors.onSurfaceVariant,
+                        fontSize: 11,
+                      ),
+                    ),
+                  ],
                 ),
               ),
-              const Spacer(),
-              const Icon(Icons.auto_awesome, color: AppColors.secondary, size: 20),
             ],
           ),
-          const SizedBox(height: 12),
-          Text(
-            user.adnProfileTitle,
-            style: AppTextStyles.headlineSm.copyWith(
-              color: Colors.white,
-              fontWeight: FontWeight.bold,
-            ),
+
+          const SizedBox(height: 18),
+
+          // En-tête Jours de la Semaine
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: const [
+              _DayLabel('L'), _DayLabel('M'), _DayLabel('M'),
+              _DayLabel('J'), _DayLabel('V'), _DayLabel('S'), _DayLabel('D'),
+            ],
           ),
-          const SizedBox(height: 6),
-          Text(
-            user.adnProfileDescription,
-            style: AppTextStyles.bodyMd.copyWith(
-              color: Colors.white.withOpacity(0.85),
-              height: 1.4,
+
+          const SizedBox(height: 8),
+
+          // Grille Heatmap 8 semaines x 7 jours
+          GridView.builder(
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: 7,
+              crossAxisSpacing: 6,
+              mainAxisSpacing: 6,
             ),
-          ),
-          const SizedBox(height: 16),
-          Container(
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              color: Colors.white.withOpacity(0.1),
-              borderRadius: BorderRadius.circular(10),
-            ),
-            child: Row(
-              children: [
-                const Icon(Icons.psychology, color: AppColors.secondary, size: 20),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Text(
-                    'Conseil IA : Fixez vos objectifs SMART le dimanche soir pour augmenter votre taux de réussite de +40%.',
-                    style: AppTextStyles.bodySm.copyWith(
-                      color: Colors.white.withOpacity(0.9),
-                      fontSize: 11,
-                    ),
-                  ),
+            itemCount: daysList.length,
+            itemBuilder: (context, index) {
+              final date = daysList[index];
+              final dateStr = '${date.year}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}';
+              final count = activityMap[dateStr] ?? 0;
+              final isToday = index == daysList.length - 1;
+
+              final Color squareColor = switch (count) {
+                0 => AppColors.surfaceContainerLow,
+                1 => const Color(0xFFA7F3D0), // Vert clair
+                2 => const Color(0xFF34D399), // Vert moyen
+                _ => AppColors.tertiary,       // Vert intense (3+ validations)
+              };
+
+              return Container(
+                decoration: BoxDecoration(
+                  color: squareColor,
+                  borderRadius: BorderRadius.circular(6),
+                  border: isToday
+                      ? Border.all(color: AppColors.primary, width: 2)
+                      : Border.all(color: AppColors.outline.withOpacity(0.5)),
                 ),
-              ],
-            ),
+                child: Tooltip(
+                  message: '$dateStr : $count étape(s) validée(s)',
+                  child: const SizedBox(),
+                ),
+              );
+            },
+          ),
+
+          const SizedBox(height: 14),
+
+          // Légende des couleurs
+          Row(
+            mainAxisAlignment: MainAxisAlignment.end,
+            children: [
+              Text('Moins ', style: AppTextStyles.bodySm.copyWith(fontSize: 10, color: AppColors.onSurfaceVariant)),
+              _LegendSquare(color: AppColors.surfaceContainerLow),
+              _LegendSquare(color: const Color(0xFFA7F3D0)),
+              _LegendSquare(color: const Color(0xFF34D399)),
+              _LegendSquare(color: AppColors.tertiary),
+              Text(' Plus', style: AppTextStyles.bodySm.copyWith(fontSize: 10, color: AppColors.onSurfaceVariant)),
+            ],
           ),
         ],
       ),
     );
   }
+}
 
-  // ── 5. Trophées & Badges ──────────────────────────────────
-  Widget _buildBadgesSection(int totalGoals, int streakDays, int completedGoals) {
-    final badges = [
-      UserBadge(
-        id: 'b1',
-        title: 'Premier Pas',
-        description: 'Créé ton 1er objectif SMART',
-        icon: '🚀',
-        isUnlocked: totalGoals >= 1,
-      ),
-      UserBadge(
-        id: 'b2',
-        title: 'Série de Feu',
-        description: 'Série de 7 jours consécutifs',
-        icon: '🔥',
-        isUnlocked: streakDays >= 7,
-      ),
-      UserBadge(
-        id: 'b3',
-        title: 'Maître SMART',
-        description: 'Complété 3 objectifs SMART',
-        icon: '🎯',
-        isUnlocked: completedGoals >= 3,
-      ),
-      UserBadge(
-        id: 'b4',
-        title: 'Invincible',
-        description: 'Protection de série active',
-        icon: '🛡️',
-        isUnlocked: true,
-      ),
-    ];
+class _DayLabel extends StatelessWidget {
+  final String label;
+  const _DayLabel(this.label);
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          'BADGES & TROPHÉES',
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: 24,
+      child: Center(
+        child: Text(
+          label,
           style: AppTextStyles.labelSm.copyWith(
             color: AppColors.onSurfaceVariant,
-            letterSpacing: 1.5,
+            fontSize: 10,
+            fontWeight: FontWeight.bold,
           ),
         ),
-        const SizedBox(height: 12),
-        GridView.builder(
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-            crossAxisCount: 2,
-            childAspectRatio: 2.2,
-            crossAxisSpacing: 10,
-            mainAxisSpacing: 10,
-          ),
-          itemCount: badges.length,
-          itemBuilder: (context, index) {
-            final badge = badges[index];
-            return Container(
-              padding: const EdgeInsets.all(10),
-              decoration: BoxDecoration(
-                color: badge.isUnlocked ? AppColors.surface : AppColors.surfaceContainerLow,
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(
-                  color: badge.isUnlocked ? AppColors.outline : AppColors.outlineVariant,
-                ),
-              ),
-              child: Row(
-                children: [
-                  Opacity(
-                    opacity: badge.isUnlocked ? 1.0 : 0.4,
-                    child: Text(badge.icon, style: const TextStyle(fontSize: 26)),
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Text(
-                          badge.title,
-                          overflow: TextOverflow.ellipsis,
-                          style: AppTextStyles.labelSm.copyWith(
-                            color: badge.isUnlocked ? AppColors.onBackground : AppColors.onSurfaceVariant,
-                            fontWeight: FontWeight.bold,
-                            fontSize: 12,
-                          ),
-                        ),
-                        Text(
-                          badge.description,
-                          overflow: TextOverflow.ellipsis,
-                          maxLines: 2,
-                          style: AppTextStyles.bodySm.copyWith(
-                            color: AppColors.onSurfaceVariant,
-                            fontSize: 9,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            );
-          },
-        ),
-      ],
+      ),
+    );
+  }
+}
+
+class _LegendSquare extends StatelessWidget {
+  final Color color;
+  const _LegendSquare({required this.color});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 12,
+      height: 12,
+      margin: const EdgeInsets.symmetric(horizontal: 2),
+      decoration: BoxDecoration(
+        color: color,
+        borderRadius: BorderRadius.circular(3),
+      ),
     );
   }
 }
@@ -470,11 +460,18 @@ class _StatCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(14),
+      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(18),
         border: Border.all(color: AppColors.outline),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.04),
+            blurRadius: 8,
+            offset: const Offset(0, 3),
+          ),
+        ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

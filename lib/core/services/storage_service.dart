@@ -8,9 +8,8 @@ class StorageService {
   static const String _mainGoalKey = 'main_goal';
   static const String _allGoalsKey = 'all_goals_list';
   static const String _journeyStepsKey = 'journey_steps';
-  static const String _dailyChallengeKey = 'daily_challenge';
   static const String _lastActiveDateKey = 'last_active_date';
-  static const String _challengeCompletedKey = 'challenge_completed_date';
+  static const String _activityHistoryKey = 'activity_history_map';
   static const String _authTokenKey = 'auth_token';
 
   final SharedPreferences _prefs;
@@ -27,6 +26,16 @@ class StorageService {
   Future<void> saveAuthToken(String token) async => await _prefs.setString(_authTokenKey, token);
   Future<void> clearAuthToken() async => await _prefs.remove(_authTokenKey);
   bool get hasAuthToken => _prefs.getString(_authTokenKey) != null;
+
+  Future<void> clearUserSession() async {
+    await _prefs.remove(_userKey);
+    await _prefs.remove(_mainGoalKey);
+    await _prefs.remove(_allGoalsKey);
+    await _prefs.remove(_journeyStepsKey);
+    await _prefs.remove(_lastActiveDateKey);
+    await _prefs.remove(_activityHistoryKey);
+    await _prefs.remove(_authTokenKey);
+  }
 
   // ── USER PROFILE ─────────────────────────────────────
   UserProfile loadUserProfile() {
@@ -102,42 +111,31 @@ class StorageService {
     await _prefs.setString(_journeyStepsKey, jsonEncode(jsonList));
   }
 
-  // ── DAILY CHALLENGE ──────────────────────────────────
-  DailyChallenge loadDailyChallenge() {
-    final raw = _prefs.getString(_dailyChallengeKey);
-    if (raw != null) {
-      try {
-        final map = jsonDecode(raw) as Map<String, dynamic>;
-        return DailyChallenge.fromJson(map);
-      } catch (e) {
-        debugPrint('Error loading daily challenge: $e');
-      }
-    }
-    return MockData.dailyChallenge;
-  }
-
-  Future<void> saveDailyChallenge(DailyChallenge challenge) async {
-    await _prefs.setString(_dailyChallengeKey, jsonEncode(challenge.toJson()));
-  }
-
-  // ── CHALLENGE COMPLETION STATUS ──────────────────────
-  bool isChallengeCompletedToday() {
-    final lastDateStr = _prefs.getString(_challengeCompletedKey);
-    if (lastDateStr == null) return false;
-    final todayStr = _formatDate(DateTime.now());
-    return lastDateStr == todayStr;
-  }
-
-  Future<void> markChallengeCompletedToday() async {
-    final todayStr = _formatDate(DateTime.now());
-    await _prefs.setString(_challengeCompletedKey, todayStr);
-  }
-
-  // ── STREAK TRACKING ──────────────────────────────────
+  // ── STREAK & ACTIVITY HISTORY (GITHUB-STYLE) ──────────
   String? getLastActiveDate() => _prefs.getString(_lastActiveDateKey);
 
   Future<void> updateLastActiveDate() async {
     await _prefs.setString(_lastActiveDateKey, _formatDate(DateTime.now()));
+  }
+
+  Map<String, int> loadActivityHistory() {
+    final raw = _prefs.getString(_activityHistoryKey);
+    if (raw != null) {
+      try {
+        final map = jsonDecode(raw) as Map<String, dynamic>;
+        return map.map((k, v) => MapEntry(k, v as int));
+      } catch (e) {
+        debugPrint('Error loading activity history: $e');
+      }
+    }
+    return {};
+  }
+
+  Future<void> recordTodayActivity() async {
+    final history = loadActivityHistory();
+    final todayStr = _formatDate(DateTime.now());
+    history[todayStr] = (history[todayStr] ?? 0) + 1;
+    await _prefs.setString(_activityHistoryKey, jsonEncode(history));
   }
 
   String _formatDate(DateTime date) => '${date.year}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}';

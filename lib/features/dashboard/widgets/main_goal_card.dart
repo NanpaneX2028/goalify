@@ -12,74 +12,101 @@ class MainGoalCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      padding: const EdgeInsets.all(16),
+      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+      padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.outline),
+        color: AppColors.primary,
+        borderRadius: BorderRadius.circular(24),
         boxShadow: [
           BoxShadow(
-            color: AppColors.primary.withOpacity(0.04),
-            blurRadius: 8,
-            offset: const Offset(0, 2),
+            color: AppColors.primary.withOpacity(0.3),
+            blurRadius: 16,
+            offset: const Offset(0, 6),
           ),
         ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          // Row 1: Badge Label + XP Tag + Status
+          Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                decoration: BoxDecoration(
+                  color: Colors.white.withOpacity(0.15),
+                  borderRadius: BorderRadius.circular(20),
+                ),
+                child: Text(
+                  'OBJECTIF PRINCIPAL',
+                  style: AppTextStyles.labelSm.copyWith(
+                    color: Colors.white,
+                    fontSize: 10,
+                    letterSpacing: 1.0,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                decoration: BoxDecoration(
+                  color: AppColors.secondary,
+                  borderRadius: BorderRadius.circular(20),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(Icons.star, color: Colors.black, size: 12),
+                    const SizedBox(width: 3),
+                    Text(
+                      '+${goal.xpReward} XP',
+                      style: const TextStyle(color: Colors.black, fontSize: 10, fontWeight: FontWeight.bold),
+                    ),
+                  ],
+                ),
+              ),
+              const Spacer(),
+              _StatusBadge(status: goal.status),
+            ],
+          ),
 
-          // ── Ligne 1 : Mascotte + Titre + Badge statut ──
+          const SizedBox(height: 14),
+
+          // Row 2: Mascot / Target Icon + Goal Title & Subtitle
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Container(
-                width: 44,
-                height: 44,
-                decoration: const BoxDecoration(
-                  color: AppColors.surfaceContainerLow,
+                width: 46,
+                height: 46,
+                decoration: BoxDecoration(
+                  color: Colors.white.withOpacity(0.12),
                   shape: BoxShape.circle,
+                  border: Border.all(color: Colors.white.withOpacity(0.2)),
                 ),
                 child: const Center(
                   child: Text('🎯', style: TextStyle(fontSize: 22)),
                 ),
               ),
               const SizedBox(width: 12),
-
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Wrap(
-                      spacing: 8,
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      children: [
-                        Text(
-                          'OBJECTIF PRINCIPAL',
-                          style: AppTextStyles.labelSm.copyWith(
-                            color: AppColors.onSurfaceVariant,
-                            fontSize: 9,
-                            letterSpacing: 1.0,
-                          ),
-                        ),
-                        _StatusBadge(status: goal.status),
-                      ],
-                    ),
-                    const SizedBox(height: 4),
-
                     Text(
                       goal.title,
                       style: AppTextStyles.headlineSm.copyWith(
-                        color: AppColors.onBackground,
-                        fontSize: 16,
+                        color: Colors.white,
+                        fontWeight: FontWeight.bold,
+                        fontSize: 17,
                       ),
                     ),
-
+                    const SizedBox(height: 2),
                     Text(
                       goal.subtitle,
                       style: AppTextStyles.bodySm.copyWith(
-                        color: AppColors.onSurfaceVariant,
+                        color: Colors.white.withOpacity(0.75),
                         fontSize: 12,
                       ),
                     ),
@@ -89,28 +116,23 @@ class MainGoalCard extends StatelessWidget {
             ],
           ),
 
-          const SizedBox(height: 16),
+          const SizedBox(height: 18),
 
-          // ── Ligne 2 : Label progression + pourcentage ──
+          // Row 3: Progress Label + Percentage
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Flexible(
-                child: Text(
-                  'Progression',
-                  style: AppTextStyles.bodyMd.copyWith(
-                    color: AppColors.onBackground,
-                    fontSize: 13,
-                  ),
+              Text(
+                'Progression du parcours',
+                style: AppTextStyles.bodySm.copyWith(
+                  color: Colors.white.withOpacity(0.8),
                 ),
               ),
-              const SizedBox(width: 8),
               Text(
-                '${(goal.progress * 100).round()}% (${goal.stepsCompleted}/${goal.stepsTotal})',
-                style: AppTextStyles.bodyMd.copyWith(
-                  color: AppColors.onSurfaceVariant,
-                  fontSize: 13,
-                  fontWeight: FontWeight.w600,
+                '${(goal.progress * 100).round()}% (${goal.stepsCompleted}/${goal.stepsTotal} étapes)',
+                style: AppTextStyles.bodySm.copyWith(
+                  color: AppColors.secondary,
+                  fontWeight: FontWeight.bold,
                 ),
               ),
             ],
@@ -118,32 +140,32 @@ class MainGoalCard extends StatelessWidget {
 
           const SizedBox(height: 8),
 
-          // ── Ligne 3 : Barre de progression ─────────────
+          // Progress Bar
           ClipRRect(
-            borderRadius: BorderRadius.circular(4),
+            borderRadius: BorderRadius.circular(6),
             child: LinearProgressIndicator(
               value: goal.progress.clamp(0.0, 1.0),
-              minHeight: 8,
-              backgroundColor: AppColors.surfaceVariant,
+              minHeight: 10,
+              backgroundColor: Colors.white.withOpacity(0.15),
               valueColor: const AlwaysStoppedAnimation<Color>(
-                AppColors.primary,
+                AppColors.secondary,
               ),
             ),
           ),
 
-          const SizedBox(height: 16),
+          const SizedBox(height: 18),
 
-          // ── Bouton CTA ─────────────────────────────────
+          // CTA Button
           SizedBox(
             width: double.infinity,
-            height: 44,
+            height: 46,
             child: ElevatedButton(
               style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.primary,
-                foregroundColor: AppColors.onPrimary,
+                backgroundColor: Colors.white,
+                foregroundColor: AppColors.primary,
                 elevation: 0,
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(8),
+                  borderRadius: BorderRadius.circular(14),
                 ),
               ),
               onPressed: () => context.push('/goals'),
@@ -153,13 +175,14 @@ class MainGoalCard extends StatelessWidget {
                   Text(
                     'VOIR TOUS MES OBJECTIFS',
                     style: AppTextStyles.labelMd.copyWith(
-                      color: AppColors.onPrimary,
-                      letterSpacing: 1.0,
+                      color: AppColors.primary,
+                      fontWeight: FontWeight.bold,
+                      letterSpacing: 0.8,
                       fontSize: 12,
                     ),
                   ),
                   const SizedBox(width: 8),
-                  const Icon(Icons.arrow_forward, size: 16),
+                  const Icon(Icons.arrow_forward_rounded, size: 16, color: AppColors.primary),
                 ],
               ),
             ),
@@ -179,23 +202,23 @@ class _StatusBadge extends StatelessWidget {
   Widget build(BuildContext context) {
     final (Color bg, Color text, String label) = switch (status) {
       'en_cours'  => (const Color(0xFFDCFCE7), const Color(0xFF166534), 'En cours'),
-      'complete'  => (const Color(0xFFFEF3C7), AppColors.secondary,     'Complété'),
-      'pause'     => (AppColors.surfaceVariant, AppColors.onSurfaceVariant, 'En pause'),
-      _           => (AppColors.surfaceVariant, AppColors.onSurfaceVariant, status),
+      'complete'  => (const Color(0xFFFEF3C7), const Color(0xFFB45309), 'Complété'),
+      'pause'     => (Colors.white24, Colors.white70, 'En pause'),
+      _           => (Colors.white24, Colors.white70, status),
     };
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
       decoration: BoxDecoration(
         color: bg,
-        borderRadius: BorderRadius.circular(4),
+        borderRadius: BorderRadius.circular(20),
       ),
       child: Text(
         label,
         style: AppTextStyles.labelSm.copyWith(
           color: text,
           fontSize: 10,
-          letterSpacing: 0.3,
+          fontWeight: FontWeight.bold,
         ),
       ),
     );
