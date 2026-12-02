@@ -28,29 +28,29 @@ class _GoalsScreenState extends State<GoalsScreen> {
         }).toList();
 
         return Scaffold(
-          backgroundColor: AppColors.background,
+          backgroundColor: context.bgColor,
           appBar: AppBar(
-            backgroundColor: AppColors.surface,
+            backgroundColor: context.cardColor,
             elevation: 0,
             bottom: PreferredSize(
               preferredSize: const Size.fromHeight(1),
-              child: Container(height: 1, color: AppColors.outline),
+              child: Container(height: 1, color: context.borderColor),
             ),
             title: Text(
               'Mes Objectifs',
-              style: AppTextStyles.title.copyWith(color: AppColors.onBackground),
+              style: AppTextStyles.title.copyWith(color: context.textColor),
             ),
             centerTitle: true,
             actions: [
               IconButton(
-                icon: const Icon(Icons.add_circle_outline_rounded, color: AppColors.primary, size: 24),
+                icon: Icon(Icons.add_circle_outline_rounded, color: context.textColor, size: 24),
                 onPressed: () => context.push('/create-goal'),
               ),
             ],
           ),
           body: Column(
             children: [
-              _buildFilterBar(allGoals.length),
+              _buildFilterBar(context, allGoals.length),
               Expanded(
                 child: filteredGoals.isEmpty
                     ? _buildEmptyState()
@@ -90,7 +90,7 @@ class _GoalsScreenState extends State<GoalsScreen> {
             ],
           ),
           floatingActionButton: FloatingActionButton.extended(
-            backgroundColor: AppColors.primary,
+            backgroundColor: context.isDarkMode ? AppColors.accentPurple : AppColors.primary,
             foregroundColor: Colors.white,
             elevation: 4,
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
@@ -103,11 +103,11 @@ class _GoalsScreenState extends State<GoalsScreen> {
     );
   }
 
-  Widget _buildFilterBar(int totalCount) {
+  Widget _buildFilterBar(BuildContext context, int totalCount) {
     final filters = ['Tous ($totalCount)', 'En cours', 'Complétés'];
 
     return Container(
-      color: AppColors.surface,
+      color: context.cardColor,
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
       child: Row(
         children: filters.asMap().entries.map((entry) {
@@ -121,13 +121,13 @@ class _GoalsScreenState extends State<GoalsScreen> {
               label: Text(label),
               selected: isSelected,
               onSelected: (_) => setState(() => _selectedFilterIndex = index),
-              selectedColor: AppColors.primary,
+              selectedColor: context.isDarkMode ? AppColors.accentPurple : AppColors.primary,
               labelStyle: TextStyle(
-                color: isSelected ? Colors.white : AppColors.onSurfaceVariant,
+                color: isSelected ? Colors.white : context.subtitleColor,
                 fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
                 fontSize: 12,
               ),
-              backgroundColor: AppColors.surfaceContainerLow,
+              backgroundColor: context.containerLowColor,
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
               side: BorderSide.none,
               showCheckmark: false,
@@ -149,18 +149,18 @@ class _GoalsScreenState extends State<GoalsScreen> {
             const SizedBox(height: 16),
             Text(
               'Aucun objectif trouvé',
-              style: AppTextStyles.title.copyWith(color: AppColors.onBackground),
+              style: AppTextStyles.title.copyWith(color: context.textColor),
             ),
             const SizedBox(height: 8),
             Text(
               'Créez un nouvel objectif en discutant avec votre mentor IA SMART !',
               textAlign: TextAlign.center,
-              style: AppTextStyles.bodyMd.copyWith(color: AppColors.onSurfaceVariant),
+              style: AppTextStyles.bodyMd.copyWith(color: context.subtitleColor),
             ),
             const SizedBox(height: 24),
             ElevatedButton.icon(
               style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.primary,
+                backgroundColor: context.isDarkMode ? AppColors.accentPurple : AppColors.primary,
                 foregroundColor: Colors.white,
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
               ),
@@ -179,18 +179,23 @@ class _GoalsScreenState extends State<GoalsScreen> {
       context: context,
       builder: (ctx) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
-        backgroundColor: AppColors.surface,
+        backgroundColor: context.cardColor,
         content: Padding(
           padding: const EdgeInsets.symmetric(vertical: 8),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Text('🏆', style: TextStyle(fontSize: 56)),
+              Image.asset(
+                'Assets/Badge de validation verte brillante (1).png',
+                width: 64,
+                height: 64,
+                fit: BoxFit.contain,
+              ),
               const SizedBox(height: 12),
               Text(
                 'Objectif Accompli !',
                 style: AppTextStyles.headlineSm.copyWith(
-                  color: AppColors.onBackground,
+                  color: context.textColor,
                   fontWeight: FontWeight.bold,
                 ),
               ),
@@ -198,18 +203,22 @@ class _GoalsScreenState extends State<GoalsScreen> {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFFEF3C7),
+                  color: context.isDarkMode ? const Color(0xFF451A03) : const Color(0xFFFEF3C7),
                   borderRadius: BorderRadius.circular(20),
                   border: Border.all(color: AppColors.secondary),
                 ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Icon(Icons.star_rounded, color: Color(0xFFB45309), size: 18),
+                    const Icon(Icons.star_rounded, color: AppColors.secondary, size: 18),
                     const SizedBox(width: 4),
                     Text(
                       '+${goal.xpReward} XP Gagnés !',
-                      style: const TextStyle(color: Color(0xFFB45309), fontWeight: FontWeight.bold, fontSize: 13),
+                      style: TextStyle(
+                        color: context.isDarkMode ? AppColors.secondary : const Color(0xFFB45309),
+                        fontWeight: FontWeight.bold,
+                        fontSize: 13,
+                      ),
                     ),
                   ],
                 ),
@@ -230,7 +239,7 @@ class _GoalsScreenState extends State<GoalsScreen> {
                       child: Text(
                         '« Glorieux accomplissement, élève ! La discipline est le pont entre tes aspirations et tes victoires. Continue de forger ton destin. »',
                         style: AppTextStyles.bodySm.copyWith(
-                          color: AppColors.onBackground,
+                          color: context.textColor,
                           fontStyle: FontStyle.italic,
                           height: 1.3,
                         ),
@@ -244,7 +253,7 @@ class _GoalsScreenState extends State<GoalsScreen> {
                 width: double.infinity,
                 child: ElevatedButton(
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.primary,
+                    backgroundColor: context.isDarkMode ? AppColors.accentPurple : AppColors.primary,
                     foregroundColor: Colors.white,
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                   ),
@@ -263,8 +272,10 @@ class _GoalsScreenState extends State<GoalsScreen> {
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Supprimer l\'objectif ?'),
-        content: const Text('Voulez-vous vraiment supprimer cet objectif ? Cette action est irréversible.'),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        backgroundColor: context.cardColor,
+        title: Text('Supprimer l\'objectif ?', style: TextStyle(color: context.textColor)),
+        content: Text('Voulez-vous vraiment supprimer cet objectif ? Cette action est irréversible.', style: TextStyle(color: context.subtitleColor)),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(),
@@ -306,10 +317,10 @@ class _GoalCardItem extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: context.cardColor,
         borderRadius: BorderRadius.circular(20),
         border: Border.all(
-          color: isMain ? AppColors.primary : AppColors.outline,
+          color: isMain ? AppColors.secondary : context.borderColor,
           width: isMain ? 2 : 1,
         ),
         boxShadow: [
@@ -330,14 +341,25 @@ class _GoalCardItem extends StatelessWidget {
                 width: 44,
                 height: 44,
                 decoration: BoxDecoration(
-                  color: isCompleted ? const Color(0xFFDCFCE7) : AppColors.surfaceContainerLow,
+                  color: isCompleted
+                      ? (context.isDarkMode ? const Color(0xFF064E3B) : const Color(0xFFDCFCE7))
+                      : context.containerLowColor,
                   shape: BoxShape.circle,
                 ),
                 child: Center(
-                  child: Text(
-                    isCompleted ? '✅' : '🎯',
-                    style: const TextStyle(fontSize: 22),
-                  ),
+                  child: isCompleted
+                      ? Image.asset(
+                          'Assets/Badge de validation verte brillante (1).png',
+                          width: 32,
+                          height: 32,
+                          fit: BoxFit.contain,
+                        )
+                      : Image.asset(
+                          'Assets/Cible brillante avec fléchette dorée.png',
+                          width: 28,
+                          height: 28,
+                          fit: BoxFit.contain,
+                        ),
                 ),
               ),
               const SizedBox(width: 12),
@@ -354,24 +376,26 @@ class _GoalCardItem extends StatelessWidget {
                           Container(
                             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                             decoration: BoxDecoration(
-                              color: AppColors.primary,
+                              color: AppColors.secondary,
                               borderRadius: BorderRadius.circular(6),
                             ),
                             child: const Text(
                               '★ PRINCIPAL',
-                              style: TextStyle(color: Colors.white, fontSize: 9, fontWeight: FontWeight.bold),
+                              style: TextStyle(color: Colors.black, fontSize: 9, fontWeight: FontWeight.bold),
                             ),
                           ),
                         Container(
                           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                           decoration: BoxDecoration(
-                            color: isCompleted ? const Color(0xFFDCFCE7) : const Color(0xFFEFF6FF),
+                            color: isCompleted
+                                ? (context.isDarkMode ? const Color(0xFF064E3B) : const Color(0xFFDCFCE7))
+                                : context.containerLowColor,
                             borderRadius: BorderRadius.circular(6),
                           ),
                           child: Text(
                             isCompleted ? 'Complété' : 'En cours',
                             style: TextStyle(
-                              color: isCompleted ? const Color(0xFF166534) : AppColors.primary,
+                              color: isCompleted ? AppColors.tertiary : context.textColor,
                               fontSize: 9,
                               fontWeight: FontWeight.bold,
                             ),
@@ -380,13 +404,13 @@ class _GoalCardItem extends StatelessWidget {
                         Container(
                           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                           decoration: BoxDecoration(
-                            color: const Color(0xFFFEF3C7),
+                            color: context.isDarkMode ? const Color(0xFF451A03) : const Color(0xFFFEF3C7),
                             borderRadius: BorderRadius.circular(6),
                           ),
                           child: Text(
                             '+${goal.xpReward} XP',
-                            style: const TextStyle(
-                              color: Color(0xFFB45309),
+                            style: TextStyle(
+                              color: context.isDarkMode ? AppColors.secondary : const Color(0xFFB45309),
                               fontSize: 9,
                               fontWeight: FontWeight.bold,
                             ),
@@ -398,7 +422,7 @@ class _GoalCardItem extends StatelessWidget {
                     Text(
                       goal.title,
                       style: AppTextStyles.title.copyWith(
-                        color: AppColors.onBackground,
+                        color: context.textColor,
                         fontSize: 15,
                         fontWeight: FontWeight.bold,
                         decoration: isCompleted ? TextDecoration.lineThrough : null,
@@ -406,12 +430,14 @@ class _GoalCardItem extends StatelessWidget {
                     ),
                     Text(
                       goal.subtitle,
-                      style: AppTextStyles.bodySm.copyWith(color: AppColors.onSurfaceVariant),
+                      style: AppTextStyles.bodySm.copyWith(color: context.subtitleColor),
                     ),
                   ],
                 ),
               ),
               PopupMenuButton<String>(
+                iconColor: context.textColor,
+                color: context.cardColor,
                 onSelected: (val) {
                   if (val == 'main') onSetActive();
                   if (val == 'toggle') onToggleComplete();
@@ -419,13 +445,13 @@ class _GoalCardItem extends StatelessWidget {
                 },
                 itemBuilder: (ctx) => [
                   if (!isMain && !isCompleted)
-                    const PopupMenuItem(
+                    PopupMenuItem(
                       value: 'main',
                       child: Row(
                         children: [
-                          Icon(Icons.star_outline_rounded, size: 18),
-                          SizedBox(width: 8),
-                          Text('Définir comme principal'),
+                          Icon(Icons.star_outline_rounded, size: 18, color: context.textColor),
+                          const SizedBox(width: 8),
+                          Text('Définir comme principal', style: TextStyle(color: context.textColor)),
                         ],
                       ),
                     ),
@@ -433,9 +459,16 @@ class _GoalCardItem extends StatelessWidget {
                     value: 'toggle',
                     child: Row(
                       children: [
-                        Icon(isCompleted ? Icons.refresh_rounded : Icons.check_circle_outline_rounded, size: 18),
+                        Icon(
+                          isCompleted ? Icons.refresh_rounded : Icons.check_circle_outline_rounded,
+                          size: 18,
+                          color: context.textColor,
+                        ),
                         const SizedBox(width: 8),
-                        Text(isCompleted ? 'Marquer en cours' : 'Marquer comme terminé (+${goal.xpReward} XP)'),
+                        Text(
+                          isCompleted ? 'Marquer en cours' : 'Marquer comme terminé (+${goal.xpReward} XP)',
+                          style: TextStyle(color: context.textColor),
+                        ),
                       ],
                     ),
                   ),
@@ -459,11 +492,11 @@ class _GoalCardItem extends StatelessWidget {
             children: [
               Text(
                 'Progression',
-                style: AppTextStyles.bodySm.copyWith(color: AppColors.onBackground),
+                style: AppTextStyles.bodySm.copyWith(color: context.textColor),
               ),
               Text(
                 '${(goal.progress * 100).round()}%',
-                style: AppTextStyles.bodySm.copyWith(fontWeight: FontWeight.bold, color: AppColors.primary),
+                style: AppTextStyles.bodySm.copyWith(fontWeight: FontWeight.bold, color: AppColors.secondary),
               ),
             ],
           ),
@@ -473,9 +506,9 @@ class _GoalCardItem extends StatelessWidget {
             child: LinearProgressIndicator(
               value: goal.progress.clamp(0.0, 1.0),
               minHeight: 8,
-              backgroundColor: AppColors.surfaceContainerLow,
+              backgroundColor: context.containerLowColor,
               valueColor: AlwaysStoppedAnimation<Color>(
-                isCompleted ? AppColors.tertiary : AppColors.primary,
+                isCompleted ? AppColors.tertiary : AppColors.secondary,
               ),
             ),
           ),
@@ -488,10 +521,11 @@ class _GoalCardItem extends StatelessWidget {
                     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                     minimumSize: Size.zero,
                     tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    side: BorderSide(color: context.borderColor),
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                   ),
                   onPressed: onSetActive,
-                  child: const Text('Activer sur le Dashboard', style: TextStyle(fontSize: 11)),
+                  child: Text('Activer sur le Dashboard', style: TextStyle(fontSize: 11, color: context.textColor)),
                 ),
               const Spacer(),
               TextButton.icon(
@@ -499,14 +533,14 @@ class _GoalCardItem extends StatelessWidget {
                 icon: Icon(
                   isCompleted ? Icons.refresh_rounded : Icons.check_rounded,
                   size: 16,
-                  color: isCompleted ? AppColors.onSurfaceVariant : AppColors.tertiary,
+                  color: isCompleted ? context.subtitleColor : AppColors.tertiary,
                 ),
                 label: Text(
                   isCompleted ? 'Rouvrir' : 'Terminer',
                   style: TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.bold,
-                    color: isCompleted ? AppColors.onSurfaceVariant : AppColors.tertiary,
+                    color: isCompleted ? context.subtitleColor : AppColors.tertiary,
                   ),
                 ),
               ),

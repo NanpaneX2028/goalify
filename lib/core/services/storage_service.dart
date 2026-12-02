@@ -1,5 +1,5 @@
 import 'dart:convert';
-import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../features/dashboard/models/dashboard_models.dart';
 
@@ -11,6 +11,7 @@ class StorageService {
   static const String _lastActiveDateKey = 'last_active_date';
   static const String _activityHistoryKey = 'activity_history_map';
   static const String _authTokenKey = 'auth_token';
+  static const String _themeModeKey = 'theme_mode_setting';
 
   final SharedPreferences _prefs;
 
@@ -19,6 +20,23 @@ class StorageService {
   static Future<StorageService> init() async {
     final prefs = await SharedPreferences.getInstance();
     return StorageService(prefs);
+  }
+
+  // ── THEME MODE ───────────────────────────────────────
+  ThemeMode loadThemeMode() {
+    final str = _prefs.getString(_themeModeKey);
+    if (str == 'light') return ThemeMode.light;
+    if (str == 'dark') return ThemeMode.dark;
+    return ThemeMode.system;
+  }
+
+  Future<void> saveThemeMode(ThemeMode mode) async {
+    final str = switch (mode) {
+      ThemeMode.light => 'light',
+      ThemeMode.dark  => 'dark',
+      ThemeMode.system => 'system',
+    };
+    await _prefs.setString(_themeModeKey, str);
   }
 
   // ── AUTH TOKEN ───────────────────────────────────────

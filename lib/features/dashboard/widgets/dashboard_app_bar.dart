@@ -13,8 +13,10 @@ class DashboardAppBar extends StatelessWidget implements PreferredSizeWidget {
 
   @override
   Widget build(BuildContext context) {
+    final bool isStreakActive = user.streakDays > 0;
+
     return Container(
-      color: AppColors.background,
+      color: context.bgColor,
       padding: EdgeInsets.only(
         top: MediaQuery.of(context).padding.top + 6,
         left: 16,
@@ -29,7 +31,7 @@ class DashboardAppBar extends StatelessWidget implements PreferredSizeWidget {
             height: 42,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: AppColors.surface,
+              color: context.cardColor,
               boxShadow: [
                 BoxShadow(
                   color: AppColors.accentPurple.withOpacity(0.2),
@@ -46,7 +48,7 @@ class DashboardAppBar extends StatelessWidget implements PreferredSizeWidget {
                 errorBuilder: (_, __, ___) => Center(
                   child: Text(
                     user.name.isNotEmpty ? user.name.substring(0, 1) : 'A',
-                    style: const TextStyle(fontWeight: FontWeight.bold, color: AppColors.primary),
+                    style: TextStyle(fontWeight: FontWeight.bold, color: context.textColor),
                   ),
                 ),
               ),
@@ -66,7 +68,7 @@ class DashboardAppBar extends StatelessWidget implements PreferredSizeWidget {
                       'Hey, ${user.name} !',
                       overflow: TextOverflow.ellipsis,
                       style: AppTextStyles.title.copyWith(
-                        color: AppColors.onBackground,
+                        color: context.textColor,
                         fontWeight: FontWeight.bold,
                         fontSize: 16,
                       ),
@@ -75,7 +77,7 @@ class DashboardAppBar extends StatelessWidget implements PreferredSizeWidget {
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                       decoration: BoxDecoration(
-                        color: AppColors.primary,
+                        color: context.isDarkMode ? AppColors.accentPurple : AppColors.primary,
                         borderRadius: BorderRadius.circular(10),
                       ),
                       child: Text(
@@ -88,7 +90,7 @@ class DashboardAppBar extends StatelessWidget implements PreferredSizeWidget {
                 Text(
                   'Gardons le cap aujourd\'hui !',
                   style: AppTextStyles.bodySm.copyWith(
-                    color: AppColors.onSurfaceVariant,
+                    color: context.subtitleColor,
                     fontSize: 11,
                   ),
                 ),
@@ -96,19 +98,23 @@ class DashboardAppBar extends StatelessWidget implements PreferredSizeWidget {
             ),
           ),
 
-          // Gamified Stat Pills (Streak 🔥 & XP ⭐)
+          // Gamified Stat Pills (Streak 🔥 active/inactive & XP ⭐)
           _GamifiedStatPill(
-            icon: '🔥',
+            imagePath: isStreakActive
+                ? 'Assets/Icône de flamme ardente en 3D.png'
+                : 'Assets/Icône de flamme argentée en 3D.png',
             value: '${user.streakDays}j',
-            color: const Color(0xFFF97316),
-            bgColor: const Color(0xFFFFF7ED),
+            color: isStreakActive ? const Color(0xFFF97316) : context.subtitleColor,
+            bgColor: isStreakActive
+                ? (context.isDarkMode ? const Color(0xFF431407) : const Color(0xFFFFF7ED))
+                : context.containerLowColor,
           ),
           const SizedBox(width: 6),
           _GamifiedStatPill(
             icon: '⭐',
             value: '${user.xpPoints}',
             color: AppColors.secondary,
-            bgColor: const Color(0xFFFFFBEB),
+            bgColor: context.isDarkMode ? const Color(0xFF451A03) : const Color(0xFFFFFBEB),
           ),
         ],
       ),
@@ -117,13 +123,15 @@ class DashboardAppBar extends StatelessWidget implements PreferredSizeWidget {
 }
 
 class _GamifiedStatPill extends StatelessWidget {
-  final String icon;
+  final String? imagePath;
+  final String? icon;
   final String value;
   final Color color;
   final Color bgColor;
 
   const _GamifiedStatPill({
-    required this.icon,
+    this.imagePath,
+    this.icon,
     required this.value,
     required this.color,
     required this.bgColor,
@@ -148,7 +156,10 @@ class _GamifiedStatPill extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(icon, style: const TextStyle(fontSize: 13)),
+          if (imagePath != null)
+            Image.asset(imagePath!, width: 18, height: 18, fit: BoxFit.contain)
+          else if (icon != null)
+            Text(icon!, style: const TextStyle(fontSize: 13)),
           const SizedBox(width: 4),
           Text(
             value,

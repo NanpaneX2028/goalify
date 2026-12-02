@@ -37,7 +37,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
     return Consumer<GoalProvider>(
       builder: (context, goalProvider, child) {
         return Scaffold(
-          backgroundColor: AppColors.background,
+          backgroundColor: context.bgColor,
           appBar: DashboardAppBar(user: goalProvider.user),
           body: ListView(
             padding: const EdgeInsets.only(bottom: 24),
@@ -77,7 +77,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
 
     showModalBottomSheet(
       context: context,
-      backgroundColor: AppColors.surface,
+      backgroundColor: context.cardColor,
       isScrollControlled: true,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
@@ -91,12 +91,17 @@ class _DashboardScreenState extends State<DashboardScreen> {
             children: [
               Row(
                 children: [
-                  const Text('🎯', style: TextStyle(fontSize: 26)),
+                  Image.asset(
+                    'Assets/Cible brillante avec fléchette dorée.png',
+                    width: 30,
+                    height: 30,
+                    fit: BoxFit.contain,
+                  ),
                   const SizedBox(width: 10),
                   Expanded(
                     child: Text(
                       step.title,
-                      style: AppTextStyles.title.copyWith(color: AppColors.onBackground, fontWeight: FontWeight.bold),
+                      style: AppTextStyles.title.copyWith(color: context.textColor, fontWeight: FontWeight.bold),
                     ),
                   ),
                 ],
@@ -106,7 +111,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 step.description.isNotEmpty
                     ? step.description
                     : 'Suivez cette étape avec régularité pour progresser vers votre objectif principal.',
-                style: AppTextStyles.bodyMd.copyWith(color: AppColors.onSurfaceVariant, height: 1.4),
+                style: AppTextStyles.bodyMd.copyWith(color: context.subtitleColor, height: 1.4),
               ),
               const SizedBox(height: 16),
 
@@ -152,7 +157,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   margin: const EdgeInsets.only(top: 8),
                   padding: const EdgeInsets.all(14),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFFFFBEB),
+                    color: context.isDarkMode ? const Color(0xFF451A03) : const Color(0xFFFFFBEB),
                     borderRadius: BorderRadius.circular(14),
                     border: Border.all(color: AppColors.secondary.withOpacity(0.4)),
                   ),
@@ -165,14 +170,14 @@ class _DashboardScreenState extends State<DashboardScreen> {
                           const SizedBox(width: 6),
                           Text(
                             'Conseil du Maître :',
-                            style: AppTextStyles.labelSm.copyWith(color: const Color(0xFFB45309), fontWeight: FontWeight.bold),
+                            style: AppTextStyles.labelSm.copyWith(color: context.isDarkMode ? AppColors.secondary : const Color(0xFFB45309), fontWeight: FontWeight.bold),
                           ),
                         ],
                       ),
                       const SizedBox(height: 6),
                       Text(
                         mentorTip!,
-                        style: AppTextStyles.bodySm.copyWith(color: AppColors.onBackground, fontStyle: FontStyle.italic, height: 1.3),
+                        style: AppTextStyles.bodySm.copyWith(color: context.textColor, fontStyle: FontStyle.italic, height: 1.3),
                       ),
                     ],
                   ),
@@ -184,17 +189,17 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 Container(
                   padding: const EdgeInsets.all(14),
                   decoration: BoxDecoration(
-                    color: AppColors.surfaceContainerLow,
+                    color: context.containerLowColor,
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: Row(
                     children: [
-                      const Icon(Icons.lock_rounded, color: AppColors.onSurfaceVariant, size: 18),
+                      Icon(Icons.lock_rounded, color: context.subtitleColor, size: 18),
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(
                           'Étape verrouillée. Validez les étapes précédentes pour y accéder.',
-                          style: AppTextStyles.bodySm.copyWith(color: AppColors.onSurfaceVariant),
+                          style: AppTextStyles.bodySm.copyWith(color: context.subtitleColor),
                         ),
                       ),
                     ],
@@ -205,7 +210,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   width: double.infinity,
                   child: ElevatedButton(
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.primary,
+                      backgroundColor: context.isDarkMode ? AppColors.accentPurple : AppColors.primary,
                       foregroundColor: Colors.white,
                       padding: const EdgeInsets.symmetric(vertical: 14),
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
@@ -228,11 +233,11 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 Container(
                   padding: const EdgeInsets.all(14),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFDCFCE7),
+                    color: context.isDarkMode ? const Color(0xFF064E3B) : const Color(0xFFDCFCE7),
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: const Center(
-                    child: Text('Étape déjà complétée ✅', style: TextStyle(color: Color(0xFF166534), fontWeight: FontWeight.bold)),
+                    child: Text('Étape déjà complétée ✅', style: TextStyle(color: Color(0xFF34D399), fontWeight: FontWeight.bold)),
                   ),
                 ),
               const SizedBox(height: 12),
@@ -255,11 +260,11 @@ class _DashboardScreenState extends State<DashboardScreen> {
     return Container(
       margin: const EdgeInsets.only(left: 16, right: 16, bottom: 16, top: 4),
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: context.cardColor,
         borderRadius: BorderRadius.circular(30),
         boxShadow: [
           BoxShadow(
-            color: AppColors.primary.withOpacity(0.12),
+            color: Colors.black.withOpacity(context.isDarkMode ? 0.3 : 0.08),
             blurRadius: 20,
             spreadRadius: 2,
             offset: const Offset(0, 6),
@@ -269,11 +274,11 @@ class _DashboardScreenState extends State<DashboardScreen> {
       child: ClipRRect(
         borderRadius: BorderRadius.circular(30),
         child: NavigationBar(
-          backgroundColor: AppColors.surface,
+          backgroundColor: context.cardColor,
           elevation: 0,
           height: 64,
           selectedIndex: _selectedNavIndex,
-          indicatorColor: AppColors.primary.withOpacity(0.12),
+          indicatorColor: context.isDarkMode ? AppColors.accentPurple.withOpacity(0.3) : AppColors.primary.withOpacity(0.12),
           onDestinationSelected: (index) {
             if (index == 1) {
               _showComingSoonDialog(
@@ -292,8 +297,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
           },
           destinations: destinations.map((dest) {
             return NavigationDestination(
-              icon: Icon(dest.icon, color: AppColors.onSurfaceVariant),
-              selectedIcon: Icon(dest.icon, color: AppColors.primary),
+              icon: Icon(dest.icon, color: context.subtitleColor),
+              selectedIcon: Icon(dest.icon, color: context.isDarkMode ? AppColors.secondary : AppColors.primary),
               label: dest.label,
             );
           }).toList(),
@@ -306,7 +311,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
   void _showComingSoonDialog(String title, String subtitle) {
     showModalBottomSheet(
       context: context,
-      backgroundColor: AppColors.surface,
+      backgroundColor: context.cardColor,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
@@ -319,7 +324,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
               width: 40,
               height: 4,
               decoration: BoxDecoration(
-                color: AppColors.outlineVariant,
+                color: context.borderColor,
                 borderRadius: BorderRadius.circular(2),
               ),
             ),
@@ -328,20 +333,20 @@ class _DashboardScreenState extends State<DashboardScreen> {
             const SizedBox(height: 12),
             Text(
               title,
-              style: AppTextStyles.title.copyWith(color: AppColors.onBackground, fontWeight: FontWeight.bold),
+              style: AppTextStyles.title.copyWith(color: context.textColor, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 8),
             Text(
               subtitle,
               textAlign: TextAlign.center,
-              style: AppTextStyles.bodyMd.copyWith(color: AppColors.onSurfaceVariant),
+              style: AppTextStyles.bodyMd.copyWith(color: context.subtitleColor),
             ),
             const SizedBox(height: 24),
             SizedBox(
               width: double.infinity,
               child: ElevatedButton(
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.primary,
+                  backgroundColor: context.isDarkMode ? AppColors.accentPurple : AppColors.primary,
                   foregroundColor: Colors.white,
                   elevation: 0,
                   shape: RoundedRectangleBorder(

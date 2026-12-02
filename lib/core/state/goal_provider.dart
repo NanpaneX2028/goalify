@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import '../../features/dashboard/models/dashboard_models.dart';
 import '../../features/new_goal/models/chat_message.dart';
 import '../services/storage_service.dart';
+import '../services/user_client_service.dart';
 
 class GoalProvider extends ChangeNotifier {
   final StorageService _storageService;
@@ -38,9 +39,9 @@ class GoalProvider extends ChangeNotifier {
 
   // ── REINITIALISER L'ETAT LORS D'UNE NOUVELLE CONNEXION/INSCRIPTION ──
   Future<void> onUserAuthenticated(UserProfile authenticatedUser, {bool isNewUser = false}) async {
-    _user = authenticatedUser;
-
     if (isNewUser) {
+      await _storageService.clearUserSession();
+      _user = authenticatedUser.copyWith(streakDays: 0, bestStreakDays: 0);
       _allGoals = [];
       _mainGoal = const MainGoal(
         id: 'initial_goal',
@@ -62,12 +63,13 @@ class GoalProvider extends ChangeNotifier {
         ),
       ];
     } else {
+      _user = authenticatedUser;
       _allGoals = _storageService.loadAllGoals();
       _mainGoal = _storageService.loadMainGoal();
       _journeySteps = _storageService.loadJourneySteps();
     }
 
-    await _storageService.saveUserProfile(_user);
+    await _saveUserProfileAndSync();
     await _storageService.saveMainGoal(_mainGoal);
     await _storageService.saveAllGoals(_allGoals);
     await _storageService.saveJourneySteps(_journeySteps);
@@ -84,6 +86,12 @@ class GoalProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  Future<void> _saveUserProfileAndSync() async {
+    await _storageService.saveUserProfile(_user);
+    final token = _storageService.getAuthToken();
+    UserClientService.syncUserProfile(_user, token);
+  }
+
   // ── ADD XP & LEVEL LOGIC ─────────────────────────────
   Future<void> addXp(int amount) async {
     int newXp = _user.xpPoints + amount;
@@ -98,7 +106,7 @@ class GoalProvider extends ChangeNotifier {
       level: newLevel,
     );
 
-    await _storageService.saveUserProfile(_user);
+    await _saveUserProfileAndSync();
     notifyListeners();
   }
 

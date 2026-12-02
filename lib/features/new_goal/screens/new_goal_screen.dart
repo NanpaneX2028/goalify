@@ -17,15 +17,14 @@ class NewGoalScreen extends StatefulWidget {
 }
 
 class _NewGoalScreenState extends State<NewGoalScreen> {
-  final List<ChatMessage> _messages = [];
-  final TextEditingController _inputController = TextEditingController();
-  final ScrollController _scrollController = ScrollController();
-  final AiService _aiService = AiService();
+  final _inputController = TextEditingController();
+  final _scrollController = ScrollController();
+  final _aiService = AiService();
 
+  final List<ChatMessage> _messages = [];
   bool _isLoading = false;
   bool _showSmartResult = false;
   SmartGoalResult? _smartResult;
-  String _rawGoal = '';
   int _exchangeCount = 0;
 
   @override
@@ -68,104 +67,87 @@ class _NewGoalScreenState extends State<NewGoalScreen> {
 
   Future<void> _sendMessage() async {
     final text = _inputController.text.trim();
-    if (text.isEmpty || _isLoading) return;
-
-    if (_exchangeCount == 0) _rawGoal = text;
+    if (text.isEmpty || _isLoading || _showSmartResult) return;
 
     _inputController.clear();
+
     setState(() {
       _messages.add(ChatMessage.user(text));
       _isLoading = true;
       _exchangeCount++;
     });
+
     _scrollToBottom();
 
+    if (_exchangeCount >= 2) {
+      await _generateSmartGoal(text);
+      return;
+    }
+
     try {
-      if (_exchangeCount >= 3) {
-        await _generateSmartGoal(text);
-      } else {
-        await _askClarification(text);
+      final mentorReply = await _aiService.getNextQuestion(text);
+      if (mounted) {
+        setState(() {
+          _isLoading = false;
+          _messages.add(ChatMessage.mentor(mentorReply));
+        });
+        _scrollToBottom();
       }
     } catch (e) {
       if (mounted) {
         setState(() {
           _isLoading = false;
           _messages.add(ChatMessage.mentor(
-            'Une perturbation est survenue. Réitère ta pensée.',
+            'Pousse ta réflexion un peu plus loin. Quel est le résultat concret attendu ?',
           ));
         });
+        _scrollToBottom();
       }
     }
   }
 
-  Future<void> _askClarification(String userMessage) async {
-    final response = await _aiService.getNextQuestion(userMessage);
-
-    if (mounted) {
-      setState(() {
-        _isLoading = false;
-        _messages.add(ChatMessage.mentor(response));
-      });
-      _scrollToBottom();
-    }
-  }
-
-  Future<void> _generateSmartGoal(String lastMessage) async {
-    setState(() {
-      _isLoading = false;
-      _messages.add(ChatMessage.mentor(
-        'J\'ai perçu l\'essence de ton ambition. Je forge ton objectif SMART et ta roadmap initiatique...',
-      ));
-      _isLoading = true;
-    });
-    _scrollToBottom();
-
-    await Future.delayed(const Duration(milliseconds: 1200));
-
-    final result = await _aiService.reformulateSMART(_rawGoal.isNotEmpty ? _rawGoal : lastMessage);
-
-    if (mounted) {
-      setState(() {
-        _isLoading = false;
-        _smartResult = result;
-        _showSmartResult = true;
-      });
-      _scrollToBottom();
+  Future<void> _generateSmartGoal(String userVision) async {
+    try {
+      final result = await _aiService.reformulateSMART(userVision);
+      if (mounted) {
+        setState(() {
+          _isLoading = false;
+          _showSmartResult = true;
+          _smartResult = result;
+        });
+        _scrollToBottom();
+      }
+    } catch (e) {
+      if (mounted) {
+        setState(() => _isLoading = false);
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Erreur lors de la génération. Réessayez.')),
+        );
+      }
     }
   }
 
   void _validateGoal() async {
-    if (_smartResult != null && mounted) {
-      await context.read<GoalProvider>().setGoalFromSmartResult(_smartResult!);
+    if (_smartResult == null) return;
+    final goalProvider = context.read<GoalProvider>();
+    await goalProvider.setGoalFromSmartResult(_smartResult!);
 
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: const Row(
-              children: [
-                Icon(Icons.check_circle, color: Colors.white),
-                SizedBox(width: 8),
-                Text('Objectif activé avec succès ! +20 XP ⭐'),
-              ],
-            ),
-            backgroundColor: const Color(0xFF166534),
-            behavior: SnackBarBehavior.floating,
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-            duration: const Duration(seconds: 2),
-          ),
-        );
-        context.go('/dashboard');
-      }
+    if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Objectif SMART & Roadmap enregistrés avec succès ! 🎯'),
+          duration: Duration(seconds: 2),
+        ),
+      );
+      context.go('/dashboard');
     }
   }
 
   void _retryGoal() {
     setState(() {
-      _messages.clear();
       _showSmartResult = false;
       _smartResult = null;
       _exchangeCount = 0;
-      _rawGoal = '';
     });
     _startConversation();
   }
@@ -185,21 +167,21 @@ class _NewGoalScreenState extends State<NewGoalScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: context.bgColor,
       appBar: AppBar(
-        backgroundColor: AppColors.surface,
+        backgroundColor: context.cardColor,
         elevation: 0,
         bottom: PreferredSize(
           preferredSize: const Size.fromHeight(1),
-          child: Container(height: 1, color: AppColors.outline),
+          child: Container(height: 1, color: context.borderColor),
         ),
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new, size: 18, color: AppColors.onBackground),
+          icon: Icon(Icons.arrow_back_ios_new, size: 18, color: context.textColor),
           onPressed: () => context.go('/dashboard'),
         ),
         title: Text(
           'Mentor & Stratégie',
-          style: AppTextStyles.title.copyWith(color: AppColors.onBackground),
+          style: AppTextStyles.title.copyWith(color: context.textColor),
         ),
         centerTitle: true,
       ),
@@ -234,7 +216,7 @@ class _NewGoalScreenState extends State<NewGoalScreen> {
   Widget _buildProgressHeader() {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-      color: AppColors.surface,
+      color: context.cardColor,
       child: Row(
         children: [
           Container(
@@ -249,7 +231,7 @@ class _NewGoalScreenState extends State<NewGoalScreen> {
           Text(
             'DIALOGUE INITIATIQUE',
             style: AppTextStyles.labelSm.copyWith(
-              color: AppColors.onBackground,
+              color: context.textColor,
               fontSize: 10,
               letterSpacing: 1.0,
             ),
@@ -258,13 +240,13 @@ class _NewGoalScreenState extends State<NewGoalScreen> {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
             decoration: BoxDecoration(
-              border: Border.all(color: AppColors.outline),
+              border: Border.all(color: context.borderColor),
               borderRadius: BorderRadius.circular(6),
             ),
             child: Text(
               'Maître & Élève',
               style: AppTextStyles.labelSm.copyWith(
-                color: AppColors.onSurfaceVariant,
+                color: context.subtitleColor,
                 fontSize: 10,
               ),
             ),
@@ -284,7 +266,7 @@ class _NewGoalScreenState extends State<NewGoalScreen> {
               width: 100,
               height: 100,
               decoration: BoxDecoration(
-                color: const Color(0xFFFEF3C7),
+                color: context.isDarkMode ? const Color(0xFF451A03) : const Color(0xFFFEF3C7),
                 shape: BoxShape.circle,
                 border: Border.all(
                   color: AppColors.secondary.withOpacity(0.3),
@@ -315,7 +297,7 @@ class _NewGoalScreenState extends State<NewGoalScreen> {
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
           decoration: BoxDecoration(
-            color: AppColors.primary,
+            color: context.isDarkMode ? AppColors.accentPurple : AppColors.primary,
             borderRadius: BorderRadius.circular(20),
           ),
           child: Text(
@@ -330,7 +312,7 @@ class _NewGoalScreenState extends State<NewGoalScreen> {
         Text(
           'Ton Mentor Exécutif',
           style: AppTextStyles.headlineSm.copyWith(
-            color: AppColors.onBackground,
+            color: context.textColor,
             fontWeight: FontWeight.w700,
           ),
           textAlign: TextAlign.center,
@@ -339,7 +321,7 @@ class _NewGoalScreenState extends State<NewGoalScreen> {
         Text(
           'Façonnons ensemble une ambition inébranlable.',
           style: AppTextStyles.bodyMd.copyWith(
-            color: AppColors.onSurfaceVariant,
+            color: context.subtitleColor,
           ),
           textAlign: TextAlign.center,
         ),
@@ -348,13 +330,10 @@ class _NewGoalScreenState extends State<NewGoalScreen> {
   }
 
   Widget _buildMessage(ChatMessage msg) {
-    return switch (msg.type) {
-      MessageType.text => msg.sender == MessageSender.mentor
-          ? MentorBubble(text: msg.text)
-          : UserBubble(text: msg.text),
-      MessageType.loading => const LoadingBubble(),
-      MessageType.smartResult => const SizedBox.shrink(),
-    };
+    if (msg.sender == MessageSender.user) {
+      return UserBubble(message: msg.text);
+    }
+    return MentorBubble(message: msg.text);
   }
 
   Widget _buildInputBar() {
@@ -366,9 +345,9 @@ class _NewGoalScreenState extends State<NewGoalScreen> {
         12 + MediaQuery.of(context).viewInsets.bottom,
       ),
       decoration: BoxDecoration(
-        color: AppColors.surface,
-        border: const Border(
-          top: BorderSide(color: AppColors.outline),
+        color: context.cardColor,
+        border: Border(
+          top: BorderSide(color: context.borderColor),
         ),
       ),
       child: Column(
@@ -391,21 +370,21 @@ class _NewGoalScreenState extends State<NewGoalScreen> {
             ),
           Row(
             children: [
-              const Icon(Icons.edit_outlined, color: AppColors.onSurfaceVariant, size: 18),
+              Icon(Icons.edit_outlined, color: context.subtitleColor, size: 18),
               const SizedBox(width: 10),
               Expanded(
                 child: TextField(
                   controller: _inputController,
                   enabled: !_isLoading && !_showSmartResult,
                   style: AppTextStyles.bodyMd.copyWith(
-                    color: AppColors.onBackground,
+                    color: context.textColor,
                   ),
                   decoration: InputDecoration(
                     hintText: _showSmartResult
                         ? 'Objectif généré ✓'
                         : 'Réponds à ton mentor...',
                     hintStyle: AppTextStyles.bodyMd.copyWith(
-                      color: AppColors.onSurfaceVariant,
+                      color: context.subtitleColor,
                     ),
                     border: InputBorder.none,
                     isDense: true,
@@ -419,19 +398,18 @@ class _NewGoalScreenState extends State<NewGoalScreen> {
               const SizedBox(width: 10),
               GestureDetector(
                 onTap: _sendMessage,
-                child: AnimatedContainer(
-                  duration: const Duration(milliseconds: 200),
-                  width: 44,
-                  height: 44,
+                child: Container(
+                  width: 36,
+                  height: 36,
                   decoration: BoxDecoration(
                     color: _isLoading || _showSmartResult
-                        ? AppColors.outlineVariant
-                        : AppColors.primary,
+                        ? context.subtitleColor.withOpacity(0.3)
+                        : (context.isDarkMode ? AppColors.secondary : AppColors.primary),
                     shape: BoxShape.circle,
                   ),
-                  child: const Icon(
-                    Icons.arrow_upward,
-                    color: Colors.white,
+                  child: Icon(
+                    Icons.arrow_upward_rounded,
+                    color: context.isDarkMode && !_isLoading ? Colors.black : Colors.white,
                     size: 20,
                   ),
                 ),

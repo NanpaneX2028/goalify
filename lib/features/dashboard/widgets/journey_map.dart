@@ -23,9 +23,9 @@ class JourneyMap extends StatelessWidget {
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
             decoration: BoxDecoration(
-              color: AppColors.surface,
+              color: context.cardColor,
               borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: AppColors.outline),
+              border: Border.all(color: context.borderColor),
               boxShadow: [
                 BoxShadow(
                   color: Colors.black.withOpacity(0.03),
@@ -37,12 +37,12 @@ class JourneyMap extends StatelessWidget {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Icon(Icons.route_rounded, color: AppColors.primary, size: 20),
+                Icon(Icons.route_rounded, color: context.isDarkMode ? AppColors.secondary : AppColors.primary, size: 20),
                 const SizedBox(width: 8),
                 Text(
                   'PARCOURS DE L\'AMBITION',
                   style: AppTextStyles.labelSm.copyWith(
-                    color: AppColors.primary,
+                    color: context.isDarkMode ? AppColors.secondary : AppColors.primary,
                     letterSpacing: 1.5,
                     fontWeight: FontWeight.bold,
                   ),
@@ -87,18 +87,17 @@ class _LongJourneyStepRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Hauteur élongée et aérée pour donner une vraie sensation de longueur au parcours
     const double connectorLineHeight = 55.0;
 
     return Column(
       children: [
-        // 1. Ligne Connectrice Supérieure (Élongée)
+        // 1. Ligne Connectrice Supérieure
         Center(
           child: Container(
             width: 4,
             height: connectorLineHeight,
             decoration: BoxDecoration(
-              color: _lineColor(step.status),
+              color: _lineColor(step.status, context),
               borderRadius: BorderRadius.circular(2),
             ),
           ),
@@ -108,7 +107,6 @@ class _LongJourneyStepRow extends StatelessWidget {
         Row(
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
-            // Côté Gauche
             Expanded(
               child: step.isLeft
                   ? Align(
@@ -121,13 +119,11 @@ class _LongJourneyStepRow extends StatelessWidget {
                   : const SizedBox(),
             ),
 
-            // Nœud Central Imposant
             GestureDetector(
               onTap: onTap,
               child: _GamifiedNode(status: step.status),
             ),
 
-            // Côté Droit
             Expanded(
               child: !step.isLeft
                   ? Align(
@@ -142,14 +138,14 @@ class _LongJourneyStepRow extends StatelessWidget {
           ],
         ),
 
-        // 3. Ligne Connectrice Inférieure (si pas la dernière étape)
+        // 3. Ligne Connectrice Inférieure
         if (!isLast)
           Center(
             child: Container(
               width: 4,
               height: connectorLineHeight,
               decoration: BoxDecoration(
-                color: _nextLineColor(step.status),
+                color: _nextLineColor(step.status, context),
                 borderRadius: BorderRadius.circular(2),
               ),
             ),
@@ -160,18 +156,18 @@ class _LongJourneyStepRow extends StatelessWidget {
     );
   }
 
-  Color _lineColor(JourneyStepStatus status) {
+  Color _lineColor(JourneyStepStatus status, BuildContext context) {
     return switch (status) {
       JourneyStepStatus.completed => AppColors.tertiary,
-      JourneyStepStatus.current   => AppColors.primary,
-      _                           => AppColors.outlineVariant,
+      JourneyStepStatus.current   => context.isDarkMode ? AppColors.secondary : AppColors.primary,
+      _                           => context.borderColor,
     };
   }
 
-  Color _nextLineColor(JourneyStepStatus status) {
+  Color _nextLineColor(JourneyStepStatus status, BuildContext context) {
     return switch (status) {
       JourneyStepStatus.completed => AppColors.tertiary,
-      _                           => AppColors.outlineVariant,
+      _                           => context.borderColor,
     };
   }
 }
@@ -204,12 +200,12 @@ class _GamifiedNode extends StatelessWidget {
           width: 66,
           height: 66,
           decoration: BoxDecoration(
-            color: AppColors.primary,
+            color: context.isDarkMode ? AppColors.accentPurple : AppColors.primary,
             shape: BoxShape.circle,
             border: Border.all(color: AppColors.secondary, width: 3.5),
             boxShadow: [
               BoxShadow(
-                color: AppColors.primary.withOpacity(0.45),
+                color: AppColors.accentPurple.withOpacity(0.45),
                 blurRadius: 18,
                 spreadRadius: 3,
                 offset: const Offset(0, 6),
@@ -222,9 +218,9 @@ class _GamifiedNode extends StatelessWidget {
           width: 56,
           height: 56,
           decoration: BoxDecoration(
-            color: AppColors.surface,
+            color: context.cardColor,
             shape: BoxShape.circle,
-            border: Border.all(color: AppColors.outlineVariant, width: 2),
+            border: Border.all(color: context.borderColor, width: 2),
             boxShadow: [
               BoxShadow(
                 color: Colors.black.withOpacity(0.04),
@@ -233,7 +229,7 @@ class _GamifiedNode extends StatelessWidget {
               ),
             ],
           ),
-          child: Icon(Icons.lock_rounded, color: AppColors.onSurfaceVariant.withOpacity(0.5), size: 24),
+          child: Icon(Icons.lock_rounded, color: context.subtitleColor.withOpacity(0.6), size: 24),
         ),
       JourneyStepStatus.reward => Container(
           width: 60,
@@ -285,11 +281,11 @@ class _StepCardLabel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final (Color bg, Color labelColor, Color titleColor) = switch (step.status) {
-      JourneyStepStatus.completed  => (const Color(0xFFDCFCE7), const Color(0xFF166534), AppColors.onBackground),
-      JourneyStepStatus.current    => (AppColors.surface, AppColors.primary, AppColors.onBackground),
-      JourneyStepStatus.locked     => (AppColors.surface, AppColors.onSurfaceVariant, AppColors.onSurfaceVariant),
-      JourneyStepStatus.reward     => (const Color(0xFFFEF3C7), const Color(0xFFB45309), AppColors.onBackground),
-      JourneyStepStatus.final_goal => (const Color(0xFFF3E8FF), const Color(0xFF6B21A8), AppColors.onBackground),
+      JourneyStepStatus.completed  => (context.isDarkMode ? const Color(0xFF064E3B) : const Color(0xFFDCFCE7), context.isDarkMode ? const Color(0xFF34D399) : const Color(0xFF166534), context.textColor),
+      JourneyStepStatus.current    => (context.cardColor, context.isDarkMode ? AppColors.secondary : AppColors.primary, context.textColor),
+      JourneyStepStatus.locked     => (context.cardColor, context.subtitleColor, context.subtitleColor),
+      JourneyStepStatus.reward     => (context.isDarkMode ? const Color(0xFF78350F) : const Color(0xFFFEF3C7), const Color(0xFFF59E0B), context.textColor),
+      JourneyStepStatus.final_goal => (context.isDarkMode ? const Color(0xFF581C87) : const Color(0xFFF3E8FF), const Color(0xFFA855F7), context.textColor),
     };
 
     final isCurrent = step.status == JourneyStepStatus.current;
@@ -303,7 +299,7 @@ class _StepCardLabel extends StatelessWidget {
           color: bg,
           borderRadius: BorderRadius.circular(16),
           border: Border.all(
-            color: isCurrent ? AppColors.primary : AppColors.outline,
+            color: isCurrent ? AppColors.secondary : context.borderColor,
             width: isCurrent ? 2 : 1,
           ),
           boxShadow: [

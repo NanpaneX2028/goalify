@@ -42,3 +42,14 @@ class AppColors {
   static const Color splashTextSecondary = Color(0xFF94A3B8);
   static const Color splashTextMuted = Color(0xFF64748B);
 }
+
+extension AppThemeExt on BuildContext {
+  bool get isDarkMode => Theme.of(this).brightness == Brightness.dark;
+
+  Color get cardColor => isDarkMode ? const Color(0xFF1E293B) : AppColors.surface;
+  Color get bgColor => isDarkMode ? const Color(0xFF0F172A) : AppColors.background;
+  Color get textColor => isDarkMode ? const Color(0xFFF8FAFC) : AppColors.onBackground;
+  Color get subtitleColor => isDarkMode ? const Color(0xFF94A3B8) : AppColors.onSurfaceVariant;
+  Color get borderColor => isDarkMode ? const Color(0xFF334155) : AppColors.outline;
+  Color get containerLowColor => isDarkMode ? const Color(0xFF334155) : AppColors.surfaceContainerLow;
+}

@@ -20,36 +20,36 @@ class ProfileScreen extends StatelessWidget {
         final activityMap = goalProvider.activityHistory;
 
         return Scaffold(
-          backgroundColor: AppColors.background,
+          backgroundColor: context.bgColor,
           appBar: AppBar(
-            backgroundColor: AppColors.surface,
+            backgroundColor: context.cardColor,
             elevation: 0,
             bottom: PreferredSize(
               preferredSize: const Size.fromHeight(1),
-              child: Container(height: 1, color: AppColors.outline),
+              child: Container(height: 1, color: context.borderColor),
             ),
             leading: IconButton(
-              icon: const Icon(Icons.arrow_back_ios_new, size: 18, color: AppColors.onBackground),
+              icon: Icon(Icons.arrow_back_ios_new, size: 18, color: context.textColor),
               onPressed: () => context.go('/dashboard'),
             ),
             title: Text(
               'Profil & Statistiques',
-              style: AppTextStyles.title.copyWith(color: AppColors.onBackground),
+              style: AppTextStyles.title.copyWith(color: context.textColor),
             ),
             centerTitle: true,
           ),
           body: ListView(
             padding: const EdgeInsets.all(16),
             children: [
-              _buildUserHeader(user),
+              _buildUserHeader(context, user),
               const SizedBox(height: 16),
-              _buildXpLevelCard(user),
+              _buildXpLevelCard(context, user),
               const SizedBox(height: 16),
-              _buildStatsGrid(user, completedCount, activeGoal),
+              _buildStatsGrid(context, user, completedCount, activeGoal),
               const SizedBox(height: 20),
 
-              // ── Calendrier d'activité & Streak Style GitHub ────────────────
-              _buildStreakContributionCalendar(activityMap),
+              // ── Calendrier d'activité & Streak Style GitHub (Aligné) ───────
+              _buildStreakContributionCalendar(context, activityMap),
 
               const SizedBox(height: 24),
             ],
@@ -59,13 +59,13 @@ class ProfileScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildUserHeader(UserProfile user) {
+  Widget _buildUserHeader(BuildContext context, UserProfile user) {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: context.cardColor,
         borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: AppColors.outline),
+        border: Border.all(color: context.borderColor),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withOpacity(0.04),
@@ -81,7 +81,7 @@ class ProfileScreen extends StatelessWidget {
             height: 64,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: AppColors.surfaceVariant,
+              color: context.containerLowColor,
               border: Border.all(color: AppColors.accentPurple.withOpacity(0.3), width: 2),
             ),
             child: ClipOval(
@@ -91,7 +91,7 @@ class ProfileScreen extends StatelessWidget {
                 errorBuilder: (_, __, ___) => Center(
                   child: Text(
                     user.name.isNotEmpty ? user.name.substring(0, 1) : 'A',
-                    style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: AppColors.primary),
+                    style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: context.textColor),
                   ),
                 ),
               ),
@@ -105,7 +105,7 @@ class ProfileScreen extends StatelessWidget {
                 Text(
                   user.name,
                   style: AppTextStyles.headlineSm.copyWith(
-                    color: AppColors.onBackground,
+                    color: context.textColor,
                     fontWeight: FontWeight.bold,
                     fontSize: 20,
                   ),
@@ -114,7 +114,7 @@ class ProfileScreen extends StatelessWidget {
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFFEF3C7),
+                    color: context.isDarkMode ? const Color(0xFF451A03) : const Color(0xFFFEF3C7),
                     borderRadius: BorderRadius.circular(20),
                     border: Border.all(color: AppColors.secondary.withOpacity(0.4)),
                   ),
@@ -126,7 +126,7 @@ class ProfileScreen extends StatelessWidget {
                       Text(
                         'Niveau ${user.level} • Élève Goalify',
                         style: AppTextStyles.labelSm.copyWith(
-                          color: const Color(0xFFB45309),
+                          color: context.isDarkMode ? AppColors.secondary : const Color(0xFFB45309),
                           fontWeight: FontWeight.bold,
                           fontSize: 11,
                         ),
@@ -142,16 +142,16 @@ class ProfileScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildXpLevelCard(UserProfile user) {
+  Widget _buildXpLevelCard(BuildContext context, UserProfile user) {
     final currentXpInLevel = user.xpInCurrentLevel;
     final remainingForNext = 100 - currentXpInLevel;
 
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: context.cardColor,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: AppColors.outline),
+        border: Border.all(color: context.borderColor),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withOpacity(0.04),
@@ -169,7 +169,7 @@ class ProfileScreen extends StatelessWidget {
               Text(
                 'PROGRESSION NIVEAU ${user.level}',
                 style: AppTextStyles.labelSm.copyWith(
-                  color: AppColors.primary,
+                  color: context.isDarkMode ? AppColors.secondary : AppColors.primary,
                   letterSpacing: 1.0,
                   fontWeight: FontWeight.bold,
                 ),
@@ -189,7 +189,7 @@ class ProfileScreen extends StatelessWidget {
             child: LinearProgressIndicator(
               value: user.levelProgress,
               minHeight: 12,
-              backgroundColor: AppColors.surfaceContainerLow,
+              backgroundColor: context.containerLowColor,
               valueColor: const AlwaysStoppedAnimation<Color>(AppColors.secondary),
             ),
           ),
@@ -200,14 +200,14 @@ class ProfileScreen extends StatelessWidget {
               Text(
                 '$currentXpInLevel / 100 XP',
                 style: AppTextStyles.bodySm.copyWith(
-                  color: AppColors.onBackground,
+                  color: context.textColor,
                   fontWeight: FontWeight.bold,
                 ),
               ),
               Text(
                 'Encore $remainingForNext XP pour le Niveau ${user.level + 1} !',
                 style: AppTextStyles.bodySm.copyWith(
-                  color: AppColors.onSurfaceVariant,
+                  color: context.subtitleColor,
                   fontSize: 11,
                 ),
               ),
@@ -218,7 +218,7 @@ class ProfileScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildStatsGrid(UserProfile user, int completedGoals, MainGoal activeGoal) {
+  Widget _buildStatsGrid(BuildContext context, UserProfile user, int completedGoals, MainGoal activeGoal) {
     final activeProgressPercent = (activeGoal.progress * 100).round();
 
     return Column(
@@ -227,17 +227,19 @@ class ProfileScreen extends StatelessWidget {
           children: [
             Expanded(
               child: _StatCard(
-                icon: '🔥',
+                imagePath: user.streakDays > 0
+                    ? 'Assets/Icône de flamme ardente en 3D.png'
+                    : 'Assets/Icône de flamme argentée en 3D.png',
                 title: 'Série Actuelle',
                 value: '${user.streakDays} jours',
                 subValue: 'Record : ${user.bestStreakDays} jours',
-                color: const Color(0xFFF97316),
+                color: user.streakDays > 0 ? const Color(0xFFF97316) : context.subtitleColor,
               ),
             ),
             const SizedBox(width: 12),
             Expanded(
               child: _StatCard(
-                icon: '🎯',
+                imagePath: 'Assets/Cible brillante avec fléchette dorée.png',
                 title: 'Objectifs Réussis',
                 value: '$completedGoals complétés',
                 subValue: 'Méthode SMART',
@@ -265,7 +267,7 @@ class ProfileScreen extends StatelessWidget {
                 title: 'Objectif Actif',
                 value: '$activeProgressPercent%',
                 subValue: '${activeGoal.stepsCompleted}/${activeGoal.stepsTotal} étapes',
-                color: AppColors.primary,
+                color: context.isDarkMode ? AppColors.accentPurple : AppColors.primary,
               ),
             ),
           ],
@@ -274,12 +276,15 @@ class ProfileScreen extends StatelessWidget {
     );
   }
 
-  // ── CALENDRIER DE STREAK & ACTIVITÉ (STYLE GITHUB HEATMAP) ──────────
-  Widget _buildStreakContributionCalendar(Map<String, int> activityMap) {
+  // ── CALENDRIER DE STREAK & ACTIVITÉ ALIGNÉ SUR LES JOURS EXACTS (L ➔ D) ──
+  Widget _buildStreakContributionCalendar(BuildContext context, Map<String, int> activityMap) {
     final now = DateTime.now();
-    // Génère les 60 derniers jours (8 semaines)
+
+    final int daysFromMonday = now.weekday - 1;
+    final DateTime startMonday = now.subtract(Duration(days: daysFromMonday + 49));
+
     final daysList = List.generate(56, (index) {
-      return now.subtract(Duration(days: 55 - index));
+      return startMonday.add(Duration(days: index));
     });
 
     int totalValidations = activityMap.values.fold(0, (sum, count) => sum + count);
@@ -287,9 +292,9 @@ class ProfileScreen extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: context.cardColor,
         borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: AppColors.outline),
+        border: Border.all(color: context.borderColor),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withOpacity(0.04),
@@ -303,7 +308,7 @@ class ProfileScreen extends StatelessWidget {
         children: [
           Row(
             children: [
-              const Text('🔥', style: TextStyle(fontSize: 22)),
+              Image.asset('Assets/Icône de flamme ardente en 3D.png', width: 24, height: 24, fit: BoxFit.contain),
               const SizedBox(width: 8),
               Expanded(
                 child: Column(
@@ -312,7 +317,7 @@ class ProfileScreen extends StatelessWidget {
                     Text(
                       'CALENDRIER DE DISCIPLINE',
                       style: AppTextStyles.labelSm.copyWith(
-                        color: AppColors.primary,
+                        color: context.isDarkMode ? AppColors.secondary : AppColors.primary,
                         letterSpacing: 1.2,
                         fontWeight: FontWeight.bold,
                       ),
@@ -320,7 +325,7 @@ class ProfileScreen extends StatelessWidget {
                     Text(
                       '$totalValidations étape${totalValidations > 1 ? 's' : ''} validée${totalValidations > 1 ? 's' : ''} sur les 8 dernières semaines',
                       style: AppTextStyles.bodySm.copyWith(
-                        color: AppColors.onSurfaceVariant,
+                        color: context.subtitleColor,
                         fontSize: 11,
                       ),
                     ),
@@ -332,7 +337,6 @@ class ProfileScreen extends StatelessWidget {
 
           const SizedBox(height: 18),
 
-          // En-tête Jours de la Semaine
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: const [
@@ -343,7 +347,6 @@ class ProfileScreen extends StatelessWidget {
 
           const SizedBox(height: 8),
 
-          // Grille Heatmap 8 semaines x 7 jours
           GridView.builder(
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
@@ -353,26 +356,29 @@ class ProfileScreen extends StatelessWidget {
               mainAxisSpacing: 6,
             ),
             itemCount: daysList.length,
-            itemBuilder: (context, index) {
+            itemBuilder: (ctx, index) {
               final date = daysList[index];
               final dateStr = '${date.year}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}';
               final count = activityMap[dateStr] ?? 0;
-              final isToday = index == daysList.length - 1;
+              final isToday = date.year == now.year && date.month == now.month && date.day == now.day;
+              final isFuture = date.isAfter(now);
 
-              final Color squareColor = switch (count) {
-                0 => AppColors.surfaceContainerLow,
-                1 => const Color(0xFFA7F3D0), // Vert clair
-                2 => const Color(0xFF34D399), // Vert moyen
-                _ => AppColors.tertiary,       // Vert intense (3+ validations)
-              };
+              final Color squareColor = isFuture
+                  ? context.containerLowColor.withOpacity(0.3)
+                  : switch (count) {
+                      0 => context.containerLowColor,
+                      1 => const Color(0xFFA7F3D0),
+                      2 => const Color(0xFF34D399),
+                      _ => AppColors.tertiary,
+                    };
 
               return Container(
                 decoration: BoxDecoration(
                   color: squareColor,
                   borderRadius: BorderRadius.circular(6),
                   border: isToday
-                      ? Border.all(color: AppColors.primary, width: 2)
-                      : Border.all(color: AppColors.outline.withOpacity(0.5)),
+                      ? Border.all(color: AppColors.secondary, width: 2)
+                      : Border.all(color: context.borderColor.withOpacity(0.5)),
                 ),
                 child: Tooltip(
                   message: '$dateStr : $count étape(s) validée(s)',
@@ -384,16 +390,15 @@ class ProfileScreen extends StatelessWidget {
 
           const SizedBox(height: 14),
 
-          // Légende des couleurs
           Row(
             mainAxisAlignment: MainAxisAlignment.end,
             children: [
-              Text('Moins ', style: AppTextStyles.bodySm.copyWith(fontSize: 10, color: AppColors.onSurfaceVariant)),
-              _LegendSquare(color: AppColors.surfaceContainerLow),
-              _LegendSquare(color: const Color(0xFFA7F3D0)),
-              _LegendSquare(color: const Color(0xFF34D399)),
-              _LegendSquare(color: AppColors.tertiary),
-              Text(' Plus', style: AppTextStyles.bodySm.copyWith(fontSize: 10, color: AppColors.onSurfaceVariant)),
+              Text('Moins ', style: AppTextStyles.bodySm.copyWith(fontSize: 10, color: context.subtitleColor)),
+              _LegendSquare(color: context.containerLowColor),
+              const _LegendSquare(color: Color(0xFFA7F3D0)),
+              const _LegendSquare(color: Color(0xFF34D399)),
+              const _LegendSquare(color: AppColors.tertiary),
+              Text(' Plus', style: AppTextStyles.bodySm.copyWith(fontSize: 10, color: context.subtitleColor)),
             ],
           ),
         ],
@@ -414,7 +419,7 @@ class _DayLabel extends StatelessWidget {
         child: Text(
           label,
           style: AppTextStyles.labelSm.copyWith(
-            color: AppColors.onSurfaceVariant,
+            color: context.subtitleColor,
             fontSize: 10,
             fontWeight: FontWeight.bold,
           ),
@@ -443,14 +448,16 @@ class _LegendSquare extends StatelessWidget {
 }
 
 class _StatCard extends StatelessWidget {
-  final String icon;
+  final String? imagePath;
+  final String? icon;
   final String title;
   final String value;
   final String subValue;
   final Color color;
 
   const _StatCard({
-    required this.icon,
+    this.imagePath,
+    this.icon,
     required this.title,
     required this.value,
     required this.subValue,
@@ -462,9 +469,9 @@ class _StatCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: context.cardColor,
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: AppColors.outline),
+        border: Border.all(color: context.borderColor),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withOpacity(0.04),
@@ -478,14 +485,17 @@ class _StatCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              Text(icon, style: const TextStyle(fontSize: 18)),
+              if (imagePath != null)
+                Image.asset(imagePath!, width: 20, height: 20, fit: BoxFit.contain)
+              else if (icon != null)
+                Text(icon!, style: const TextStyle(fontSize: 18)),
               const SizedBox(width: 6),
               Flexible(
                 child: Text(
                   title,
                   overflow: TextOverflow.ellipsis,
                   style: AppTextStyles.labelSm.copyWith(
-                    color: AppColors.onSurfaceVariant,
+                    color: context.subtitleColor,
                     fontSize: 11,
                   ),
                 ),
@@ -504,7 +514,7 @@ class _StatCard extends StatelessWidget {
           Text(
             subValue,
             style: AppTextStyles.bodySm.copyWith(
-              color: AppColors.onSurfaceVariant,
+              color: context.subtitleColor,
               fontSize: 10,
             ),
           ),

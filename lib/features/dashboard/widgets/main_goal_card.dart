@@ -11,15 +11,18 @@ class MainGoalCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final bool isDark = context.isDarkMode;
+
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: AppColors.primary,
+        color: isDark ? const Color(0xFF1E293B) : AppColors.primary,
         borderRadius: BorderRadius.circular(24),
+        border: isDark ? Border.all(color: AppColors.secondary.withOpacity(0.5), width: 1.5) : null,
         boxShadow: [
           BoxShadow(
-            color: AppColors.primary.withOpacity(0.3),
+            color: (isDark ? Colors.black : AppColors.primary).withOpacity(0.3),
             blurRadius: 16,
             offset: const Offset(0, 6),
           ),
@@ -85,8 +88,13 @@ class MainGoalCard extends StatelessWidget {
                   shape: BoxShape.circle,
                   border: Border.all(color: Colors.white.withOpacity(0.2)),
                 ),
-                child: const Center(
-                  child: Text('🎯', style: TextStyle(fontSize: 22)),
+                child: Center(
+                  child: Image.asset(
+                    'Assets/Cible brillante avec fléchette dorée.png',
+                    width: 28,
+                    height: 28,
+                    fit: BoxFit.contain,
+                  ),
                 ),
               ),
               const SizedBox(width: 12),
@@ -161,8 +169,8 @@ class MainGoalCard extends StatelessWidget {
             height: 46,
             child: ElevatedButton(
               style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.white,
-                foregroundColor: AppColors.primary,
+                backgroundColor: isDark ? AppColors.secondary : Colors.white,
+                foregroundColor: isDark ? Colors.black : AppColors.primary,
                 elevation: 0,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(14),
@@ -175,14 +183,14 @@ class MainGoalCard extends StatelessWidget {
                   Text(
                     'VOIR TOUS MES OBJECTIFS',
                     style: AppTextStyles.labelMd.copyWith(
-                      color: AppColors.primary,
+                      color: isDark ? Colors.black : AppColors.primary,
                       fontWeight: FontWeight.bold,
                       letterSpacing: 0.8,
                       fontSize: 12,
                     ),
                   ),
                   const SizedBox(width: 8),
-                  const Icon(Icons.arrow_forward_rounded, size: 16, color: AppColors.primary),
+                  Icon(Icons.arrow_forward_rounded, size: 16, color: isDark ? Colors.black : AppColors.primary),
                 ],
               ),
             ),

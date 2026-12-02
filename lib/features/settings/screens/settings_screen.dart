@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../../../core/state/goal_provider.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text_styles.dart';
+import '../../../core/theme/theme_provider.dart';
 import '../../dashboard/models/dashboard_models.dart';
 
 class SettingsScreen extends StatelessWidget {
@@ -70,7 +71,81 @@ class SettingsScreen extends StatelessWidget {
 
               const SizedBox(height: 24),
 
-              // ── Section 2 : Compte & Sécurité ────────────────────────
+              // ── Section 2 : Mode d'Affichage & Système ───────────────
+              Text(
+                'APPARENCE & THÈME',
+                style: AppTextStyles.labelSm.copyWith(
+                  color: AppColors.onSurfaceVariant,
+                  letterSpacing: 1.2,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              const SizedBox(height: 12),
+              Consumer<ThemeProvider>(
+                builder: (context, themeProvider, child) {
+                  return Container(
+                    padding: const EdgeInsets.all(16),
+                    decoration: BoxDecoration(
+                      color: AppColors.surface,
+                      borderRadius: BorderRadius.circular(16),
+                      border: Border.all(color: AppColors.outline),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withOpacity(0.03),
+                          blurRadius: 6,
+                          offset: const Offset(0, 2),
+                        ),
+                      ],
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            const Icon(Icons.brightness_6_rounded, color: AppColors.primary, size: 20),
+                            const SizedBox(width: 10),
+                            Text(
+                              'Mode d\'affichage',
+                              style: AppTextStyles.title.copyWith(fontSize: 14, fontWeight: FontWeight.bold),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 12),
+                        SizedBox(
+                          width: double.infinity,
+                          child: SegmentedButton<ThemeMode>(
+                            segments: const [
+                              ButtonSegment(
+                                value: ThemeMode.system,
+                                label: Text('Système'),
+                                icon: Icon(Icons.phone_android_rounded, size: 15),
+                              ),
+                              ButtonSegment(
+                                value: ThemeMode.light,
+                                label: Text('Clair'),
+                                icon: Icon(Icons.light_mode_rounded, size: 15),
+                              ),
+                              ButtonSegment(
+                                value: ThemeMode.dark,
+                                label: Text('Sombre'),
+                                icon: Icon(Icons.dark_mode_rounded, size: 15),
+                              ),
+                            ],
+                            selected: {themeProvider.themeMode},
+                            onSelectionChanged: (newSelection) {
+                              themeProvider.setThemeMode(newSelection.first);
+                            },
+                          ),
+                        ),
+                      ],
+                    ),
+                  );
+                },
+              ),
+
+              const SizedBox(height: 24),
+
+              // ── Section 3 : Compte & Sécurité ────────────────────────
               Text(
                 'COMPTE & ACCÈS',
                 style: AppTextStyles.labelSm.copyWith(

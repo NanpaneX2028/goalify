@@ -5,6 +5,7 @@ import 'core/router/app_router.dart';
 import 'core/services/storage_service.dart';
 import 'core/state/goal_provider.dart';
 import 'core/theme/app_colors.dart';
+import 'core/theme/theme_provider.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -12,6 +13,7 @@ void main() async {
   // Initialisation du stockage local SharedPreferences
   final storageService = await StorageService.init();
   final goalProvider = GoalProvider(storageService);
+  final themeProvider = ThemeProvider(storageService);
 
   // Force l'orientation portrait sur l'écran
   await SystemChrome.setPreferredOrientations([
@@ -26,8 +28,11 @@ void main() async {
   );
 
   runApp(
-    ChangeNotifierProvider<GoalProvider>.value(
-      value: goalProvider,
+    MultiProvider(
+      providers: [
+        ChangeNotifierProvider<GoalProvider>.value(value: goalProvider),
+        ChangeNotifierProvider<ThemeProvider>.value(value: themeProvider),
+      ],
       child: const GoalifyApp(),
     ),
   );
@@ -38,17 +43,34 @@ class GoalifyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp.router(
-      title: 'Goalify',
-      debugShowCheckedModeBanner: false,
-      routerConfig: appRouter,
-      theme: ThemeData(
-        useMaterial3: true,
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: AppColors.primary,
-          brightness: Brightness.light,
-        ),
-      ),
+    return Consumer<ThemeProvider>(
+      builder: (context, themeProvider, child) {
+        return MaterialApp.router(
+          title: 'Goalify',
+          debugShowCheckedModeBanner: false,
+          routerConfig: appRouter,
+          themeMode: themeProvider.themeMode, // S'adapte au système par défaut
+          theme: ThemeData(
+            useMaterial3: true,
+            brightness: Brightness.light,
+            colorScheme: ColorScheme.fromSeed(
+              seedColor: AppColors.primary,
+              brightness: Brightness.light,
+            ),
+            scaffoldBackgroundColor: AppColors.background,
+          ),
+          darkTheme: ThemeData(
+            useMaterial3: true,
+            brightness: Brightness.dark,
+            colorScheme: ColorScheme.fromSeed(
+              seedColor: AppColors.primary,
+              brightness: Brightness.dark,
+              surface: const Color(0xFF1E293B),
+            ),
+            scaffoldBackgroundColor: const Color(0xFF0F172A),
+          ),
+        );
+      },
     );
   }
 }

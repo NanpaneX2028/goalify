@@ -4,9 +4,9 @@ import '../../../core/theme/app_text_styles.dart';
 
 // ── Bulle du Mentor (IA) avec la Mascotte Renard ───────────
 class MentorBubble extends StatelessWidget {
-  final String text;
+  final String message;
 
-  const MentorBubble({super.key, required this.text});
+  const MentorBubble({super.key, required this.message});
 
   @override
   Widget build(BuildContext context) {
@@ -15,13 +15,12 @@ class MentorBubble extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.end,
         children: [
-          // Avatar mascotte renard en hoodie violet
           Container(
             width: 38,
             height: 38,
             margin: const EdgeInsets.only(right: 8),
             decoration: BoxDecoration(
-              color: const Color(0xFFFEF3C7),
+              color: context.isDarkMode ? const Color(0xFF451A03) : const Color(0xFFFEF3C7),
               shape: BoxShape.circle,
               border: Border.all(color: AppColors.secondary.withOpacity(0.3)),
             ),
@@ -35,7 +34,6 @@ class MentorBubble extends StatelessWidget {
             ),
           ),
 
-          // Bulle de texte blanche
           Flexible(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -45,7 +43,7 @@ class MentorBubble extends StatelessWidget {
                   child: Text(
                     'MAÎTRE STRATÈGE',
                     style: AppTextStyles.labelSm.copyWith(
-                      color: AppColors.onSurfaceVariant,
+                      color: context.subtitleColor,
                       fontSize: 9,
                       letterSpacing: 1.0,
                     ),
@@ -54,14 +52,14 @@ class MentorBubble extends StatelessWidget {
                 Container(
                   padding: const EdgeInsets.all(14),
                   decoration: BoxDecoration(
-                    color: AppColors.surface,
+                    color: context.cardColor,
                     borderRadius: const BorderRadius.only(
-                      topLeft: Radius.circular(4),
-                      topRight: Radius.circular(16),
-                      bottomLeft: Radius.circular(16),
-                      bottomRight: Radius.circular(16),
+                      topLeft: Radius.circular(18),
+                      topRight: Radius.circular(18),
+                      bottomRight: Radius.circular(18),
+                      bottomLeft: Radius.circular(4),
                     ),
-                    border: Border.all(color: AppColors.outline),
+                    border: Border.all(color: context.borderColor),
                     boxShadow: [
                       BoxShadow(
                         color: Colors.black.withOpacity(0.04),
@@ -71,28 +69,27 @@ class MentorBubble extends StatelessWidget {
                     ],
                   ),
                   child: Text(
-                    text,
+                    message,
                     style: AppTextStyles.bodyMd.copyWith(
-                      color: AppColors.onBackground,
-                      height: 1.5,
+                      color: context.textColor,
+                      height: 1.4,
                     ),
                   ),
                 ),
               ],
             ),
           ),
-          const SizedBox(width: 48),
         ],
       ),
     );
   }
 }
 
-// ── Bulle de l'utilisateur ────────────────────────────────
+// ── Bulle de l'Utilisateur ──────────────────────────────────
 class UserBubble extends StatelessWidget {
-  final String text;
+  final String message;
 
-  const UserBubble({super.key, required this.text});
+  const UserBubble({super.key, required this.message});
 
   @override
   Widget build(BuildContext context) {
@@ -101,43 +98,22 @@ class UserBubble extends StatelessWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.end,
         children: [
-          const SizedBox(width: 48),
           Flexible(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                Padding(
-                  padding: const EdgeInsets.only(right: 4, bottom: 4),
-                  child: Text(
-                    'ÉLÈVE',
-                    style: AppTextStyles.labelSm.copyWith(
-                      color: AppColors.onSurfaceVariant,
-                      fontSize: 9,
-                      letterSpacing: 1.0,
-                    ),
-                  ),
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+              decoration: BoxDecoration(
+                color: context.isDarkMode ? AppColors.accentPurple : AppColors.primary,
+                borderRadius: const BorderRadius.only(
+                  topLeft: Radius.circular(18),
+                  topRight: Radius.circular(18),
+                  bottomLeft: Radius.circular(18),
+                  bottomRight: Radius.circular(4),
                 ),
-                Container(
-                  padding: const EdgeInsets.all(14),
-                  decoration: const BoxDecoration(
-                    color: AppColors.primary,
-                    borderRadius: BorderRadius.only(
-                      topLeft: Radius.circular(16),
-                      topRight: Radius.circular(4),
-                      bottomLeft: Radius.circular(16),
-                      bottomRight: Radius.circular(16),
-                    ),
-                  ),
-                  child: Text(
-                    text,
-                    style: AppTextStyles.bodyMd.copyWith(
-                      color: Colors.white,
-                      fontWeight: FontWeight.w500,
-                      height: 1.5,
-                    ),
-                  ),
-                ),
-              ],
+              ),
+              child: Text(
+                message,
+                style: AppTextStyles.bodyMd.copyWith(color: Colors.white),
+              ),
             ),
           ),
         ],
@@ -146,7 +122,7 @@ class UserBubble extends StatelessWidget {
   }
 }
 
-// ── Bulle de chargement avec avatar mascotte ──────────────
+// ── Bulle de Chargement (IA Réfléchit) ─────────────────────
 class LoadingBubble extends StatefulWidget {
   const LoadingBubble({super.key});
 
@@ -207,7 +183,7 @@ class _LoadingBubbleState extends State<LoadingBubble>
             height: 38,
             margin: const EdgeInsets.only(right: 8),
             decoration: BoxDecoration(
-              color: const Color(0xFFFEF3C7),
+              color: context.isDarkMode ? const Color(0xFF451A03) : const Color(0xFFFEF3C7),
               shape: BoxShape.circle,
               border: Border.all(color: AppColors.secondary.withOpacity(0.3)),
             ),
@@ -221,16 +197,16 @@ class _LoadingBubbleState extends State<LoadingBubble>
             ),
           ),
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
             decoration: BoxDecoration(
-              color: AppColors.surface,
+              color: context.cardColor,
               borderRadius: const BorderRadius.only(
-                topLeft: Radius.circular(4),
-                topRight: Radius.circular(16),
-                bottomLeft: Radius.circular(16),
-                bottomRight: Radius.circular(16),
+                topLeft: Radius.circular(18),
+                topRight: Radius.circular(18),
+                bottomRight: Radius.circular(18),
+                bottomLeft: Radius.circular(4),
               ),
-              border: Border.all(color: AppColors.outline),
+              border: Border.all(color: context.borderColor),
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
@@ -241,11 +217,11 @@ class _LoadingBubbleState extends State<LoadingBubble>
                     return Transform.translate(
                       offset: Offset(0, _animations[index].value),
                       child: Container(
-                        width: 7,
-                        height: 7,
-                        margin: EdgeInsets.only(right: index < 2 ? 5 : 0),
+                        width: 8,
+                        height: 8,
+                        margin: const EdgeInsets.symmetric(horizontal: 3),
                         decoration: BoxDecoration(
-                          color: AppColors.onSurfaceVariant.withOpacity(0.5),
+                          color: context.isDarkMode ? AppColors.secondary : AppColors.primary,
                           shape: BoxShape.circle,
                         ),
                       ),
