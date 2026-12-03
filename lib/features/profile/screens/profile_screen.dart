@@ -77,16 +77,17 @@ class ProfileScreen extends StatelessWidget {
       child: Row(
         children: [
           Container(
-            width: 64,
-            height: 64,
+            width: 76,
+            height: 76,
             decoration: BoxDecoration(
-              shape: BoxShape.circle,
+              borderRadius: BorderRadius.circular(20),
               color: context.containerLowColor,
               border: Border.all(color: AppColors.accentPurple.withOpacity(0.3), width: 2),
             ),
-            child: ClipOval(
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(20),
               child: Image.asset(
-                'Assets/Renard mascotte en hoodie violet.png',
+                'Assets/Dashboard (Acceuil°.png',
                 fit: BoxFit.cover,
                 errorBuilder: (_, __, ___) => Center(
                   child: Text(

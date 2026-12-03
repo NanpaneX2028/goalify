@@ -213,9 +213,9 @@ class _SplashScreenState extends State<SplashScreen>
           ),
         ),
         Image.asset(
-          'Assets/Logo G orbital aux teintes violettes.png',
-          width: 140,
-          height: 140,
+          'Assets/onboarding et splash .png',
+          width: 150,
+          height: 150,
           fit: BoxFit.contain,
         ),
       ],

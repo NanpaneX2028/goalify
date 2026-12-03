@@ -27,10 +27,10 @@ class DashboardAppBar extends StatelessWidget implements PreferredSizeWidget {
         children: [
           // Mascot Avatar with soft glow ring
           Container(
-            width: 42,
-            height: 42,
+            width: 54,
+            height: 54,
             decoration: BoxDecoration(
-              shape: BoxShape.circle,
+              borderRadius: BorderRadius.circular(16),
               color: context.cardColor,
               boxShadow: [
                 BoxShadow(
@@ -41,9 +41,10 @@ class DashboardAppBar extends StatelessWidget implements PreferredSizeWidget {
               ],
               border: Border.all(color: AppColors.accentPurple.withOpacity(0.3), width: 1.5),
             ),
-            child: ClipOval(
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(16),
               child: Image.asset(
-                'Assets/Renard mascotte en hoodie violet.png',
+                user.streakDays == 0 ? 'Assets/Dashboard(streak 0j).png' : 'Assets/Dashboard (Acceuil°.png',
                 fit: BoxFit.cover,
                 errorBuilder: (_, __, ___) => Center(
                   child: Text(

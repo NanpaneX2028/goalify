@@ -116,10 +116,10 @@ class _PaywallScreenState extends State<PaywallScreen> {
                       child: ListView(
                         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
                         children: [
-                          // Héro Mascot (Pose 2 - Agrandie & Libre)
+                          // Héro Mascot Paywall (Agrandie & Libre)
                           Center(
                             child: Image.asset(
-                              'Assets/Pose 2.png',
+                              'Assets/Ecran Paywall.png',
                               height: 170,
                               fit: BoxFit.contain,
                             ),

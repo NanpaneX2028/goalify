@@ -16,19 +16,20 @@ class MentorBubble extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.end,
         children: [
           Container(
-            width: 38,
-            height: 38,
+            width: 50,
+            height: 50,
             margin: const EdgeInsets.only(right: 8),
             decoration: BoxDecoration(
               color: context.isDarkMode ? const Color(0xFF451A03) : const Color(0xFFFEF3C7),
-              shape: BoxShape.circle,
+              borderRadius: BorderRadius.circular(14),
               border: Border.all(color: AppColors.secondary.withOpacity(0.3)),
             ),
-            child: ClipOval(
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(14),
               child: Image.asset(
-                'Assets/Pose 2.png',
-                width: 38,
-                height: 38,
+                'Assets/Chat Mentor(Question).png',
+                width: 50,
+                height: 50,
                 fit: BoxFit.cover,
               ),
             ),
@@ -179,19 +180,20 @@ class _LoadingBubbleState extends State<LoadingBubble>
         crossAxisAlignment: CrossAxisAlignment.end,
         children: [
           Container(
-            width: 38,
-            height: 38,
+            width: 50,
+            height: 50,
             margin: const EdgeInsets.only(right: 8),
             decoration: BoxDecoration(
               color: context.isDarkMode ? const Color(0xFF451A03) : const Color(0xFFFEF3C7),
-              shape: BoxShape.circle,
+              borderRadius: BorderRadius.circular(14),
               border: Border.all(color: AppColors.secondary.withOpacity(0.3)),
             ),
-            child: ClipOval(
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(14),
               child: Image.asset(
-                'Assets/Pose 2.png',
-                width: 38,
-                height: 38,
+                'Assets/Chat Mentor(réflexion).png',
+                width: 50,
+                height: 50,
                 fit: BoxFit.cover,
               ),
             ),

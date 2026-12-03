@@ -221,16 +221,17 @@ class SettingsScreen extends StatelessWidget {
       child: Row(
         children: [
           Container(
-            width: 60,
-            height: 60,
+            width: 72,
+            height: 72,
             decoration: BoxDecoration(
-              shape: BoxShape.circle,
+              borderRadius: BorderRadius.circular(18),
               color: AppColors.surfaceVariant,
               border: Border.all(color: AppColors.accentPurple.withOpacity(0.3), width: 2),
             ),
-            child: ClipOval(
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(18),
               child: Image.asset(
-                'Assets/Renard mascotte en hoodie violet.png',
+                'Assets/Dashboard (Acceuil°.png',
                 fit: BoxFit.cover,
                 errorBuilder: (_, __, ___) => Center(
                   child: Text(

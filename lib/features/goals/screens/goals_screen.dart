@@ -186,9 +186,8 @@ class _GoalsScreenState extends State<GoalsScreen> {
             mainAxisSize: MainAxisSize.min,
             children: [
               Image.asset(
-                'Assets/Badge de validation verte brillante (1).png',
-                width: 64,
-                height: 64,
+                'Assets/Reussite objectif.png',
+                height: 90,
                 fit: BoxFit.contain,
               ),
               const SizedBox(height: 12),

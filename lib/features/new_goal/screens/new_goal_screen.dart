@@ -269,39 +269,10 @@ class _NewGoalScreenState extends State<NewGoalScreen> {
   Widget _buildMentorHeader() {
     return Column(
       children: [
-        Stack(
-          alignment: Alignment.bottomRight,
-          children: [
-            Container(
-              width: 100,
-              height: 100,
-              decoration: BoxDecoration(
-                color: context.isDarkMode ? const Color(0xFF451A03) : const Color(0xFFFEF3C7),
-                shape: BoxShape.circle,
-                border: Border.all(
-                  color: AppColors.secondary.withOpacity(0.3),
-                  width: 2,
-                ),
-              ),
-              child: ClipOval(
-                child: Image.asset(
-                  'Assets/Pose 2.png',
-                  width: 100,
-                  height: 100,
-                  fit: BoxFit.cover,
-                ),
-              ),
-            ),
-            Container(
-              width: 28,
-              height: 28,
-              decoration: const BoxDecoration(
-                color: AppColors.secondary,
-                shape: BoxShape.circle,
-              ),
-              child: const Icon(Icons.bolt, color: Colors.white, size: 14),
-            ),
-          ],
+        Image.asset(
+          'Assets/Chat Mentor(Question).png',
+          height: 140,
+          fit: BoxFit.contain,
         ),
         const SizedBox(height: 12),
         Container(

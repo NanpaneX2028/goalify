@@ -16,7 +16,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
   final List<OnboardingData> _slides = const [
     OnboardingData(
-      icon: 'Assets/Logo G orbital aux teintes violettes.png',
+      icon: 'Assets/onboarding et splash .png',
       isAssetImage: true,
       title: 'Objectifs SMART par l\'IA',
       description: 'Exprimez vos ambitions en langage naturel. Notre mentor IA les façonne en objectifs SMART précis et personnalisés.',

@@ -194,8 +194,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   ),
                   child: Row(
                     children: [
-                      Icon(Icons.lock_rounded, color: context.subtitleColor, size: 18),
-                      const SizedBox(width: 8),
+                      Image.asset('Assets/Gardienne chibi à la clé magique.png', width: 40, height: 40, fit: BoxFit.contain),
+                      const SizedBox(width: 10),
                       Expanded(
                         child: Text(
                           'Étape verrouillée. Validez les étapes précédentes pour y accéder.',
@@ -236,8 +236,13 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     color: context.isDarkMode ? const Color(0xFF064E3B) : const Color(0xFFDCFCE7),
                     borderRadius: BorderRadius.circular(12),
                   ),
-                  child: const Center(
-                    child: Text('Étape déjà complétée ✅', style: TextStyle(color: Color(0xFF34D399), fontWeight: FontWeight.bold)),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Image.asset('Assets/Validation d\'étape.png', width: 36, height: 36, fit: BoxFit.contain),
+                      const SizedBox(width: 8),
+                      const Text('Étape déjà complétée !', style: TextStyle(color: Color(0xFF34D399), fontWeight: FontWeight.bold)),
+                    ],
                   ),
                 ),
               const SizedBox(height: 12),
