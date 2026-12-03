@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import '../../features/dashboard/models/dashboard_models.dart';
 import '../../features/new_goal/models/chat_message.dart';
+import '../services/goal_client_service.dart';
 import '../services/storage_service.dart';
 import '../services/user_client_service.dart';
 
@@ -46,7 +47,7 @@ class GoalProvider extends ChangeNotifier {
   Future<void> onUserAuthenticated(UserProfile authenticatedUser, {bool isNewUser = false}) async {
     if (isNewUser) {
       await _storageService.clearUserSession();
-      await _storageService.setFirstGoalCreationFlag(true); // Drapeau Premier Objectif NOUVEAU COMPTE
+      await _storageService.setFirstGoalCreationFlag(true);
       _user = authenticatedUser.copyWith(streakDays: 0, bestStreakDays: 0);
       _allGoals = [];
       _mainGoal = const MainGoal(
@@ -96,6 +97,25 @@ class GoalProvider extends ChangeNotifier {
     await _storageService.saveUserProfile(_user);
     final token = _storageService.getAuthToken();
     UserClientService.syncUserProfile(_user, token);
+  }
+
+  Future<void> _syncGoalToServer(MainGoal goal, [List<JourneyStep>? steps]) async {
+    final token = _storageService.getAuthToken();
+    GoalClientService.syncGoalToServer(
+      userId: _user.id,
+      goal: goal,
+      steps: steps,
+      authToken: token,
+    );
+  }
+
+  Future<void> _deleteGoalFromServer(String goalId) async {
+    final token = _storageService.getAuthToken();
+    GoalClientService.deleteGoalFromServer(
+      userId: _user.id,
+      goalId: goalId,
+      authToken: token,
+    );
   }
 
   // ── ADD XP & LEVEL LOGIC ─────────────────────────────
@@ -184,6 +204,9 @@ class GoalProvider extends ChangeNotifier {
     await _storageService.saveAllGoals(_allGoals);
     await _storageService.saveJourneySteps(_journeySteps);
 
+    // Synchronisation vers PostgreSQL Railway
+    await _syncGoalToServer(_mainGoal, _journeySteps);
+
     await addXp(20);
   }
 
@@ -191,6 +214,7 @@ class GoalProvider extends ChangeNotifier {
   Future<void> setActiveGoal(MainGoal goal) async {
     _mainGoal = goal;
     await _storageService.saveMainGoal(_mainGoal);
+    await _syncGoalToServer(_mainGoal);
     notifyListeners();
   }
 
@@ -220,6 +244,9 @@ class GoalProvider extends ChangeNotifier {
     }
 
     await _storageService.saveAllGoals(_allGoals);
+
+    // Synchronisation de la mise à jour
+    await _syncGoalToServer(updatedGoal);
 
     if (isNowComplete) {
       await addXp(goal.xpReward);
@@ -253,6 +280,10 @@ class GoalProvider extends ChangeNotifier {
     }
 
     await _storageService.saveAllGoals(_allGoals);
+
+    // Suppression sur PostgreSQL
+    await _deleteGoalFromServer(goalId);
+
     notifyListeners();
   }
 
@@ -319,6 +350,9 @@ class GoalProvider extends ChangeNotifier {
 
     await _storageService.saveMainGoal(_mainGoal);
     await _storageService.saveJourneySteps(_journeySteps);
+
+    // Synchroniser l'objectif mis à jour vers Railway
+    await _syncGoalToServer(_mainGoal, _journeySteps);
 
     await addXp(30);
   }
