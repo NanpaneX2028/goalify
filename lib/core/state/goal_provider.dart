@@ -22,6 +22,11 @@ class GoalProvider extends ChangeNotifier {
   List<MainGoal> get allGoals => _allGoals;
   List<JourneyStep> get journeySteps => _journeySteps;
   Map<String, int> get activityHistory => _storageService.loadActivityHistory();
+  bool get isFirstGoalCreation => _storageService.isFirstGoalCreation();
+
+  Future<void> markFirstGoalCreated() async {
+    await _storageService.setFirstGoalCreationFlag(false);
+  }
 
   void _loadState() {
     _user = _storageService.loadUserProfile();
@@ -41,6 +46,7 @@ class GoalProvider extends ChangeNotifier {
   Future<void> onUserAuthenticated(UserProfile authenticatedUser, {bool isNewUser = false}) async {
     if (isNewUser) {
       await _storageService.clearUserSession();
+      await _storageService.setFirstGoalCreationFlag(true); // Drapeau Premier Objectif NOUVEAU COMPTE
       _user = authenticatedUser.copyWith(streakDays: 0, bestStreakDays: 0);
       _allGoals = [];
       _mainGoal = const MainGoal(

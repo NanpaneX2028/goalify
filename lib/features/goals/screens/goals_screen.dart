@@ -313,9 +313,11 @@ class _GoalCardItem extends StatelessWidget {
   Widget build(BuildContext context) {
     final isCompleted = goal.status == 'complete';
 
-    return Container(
-      margin: const EdgeInsets.only(bottom: 12),
-      padding: const EdgeInsets.all(18),
+    return GestureDetector(
+      onTap: () => context.push('/goal-detail/${goal.id}'),
+      child: Container(
+        margin: const EdgeInsets.only(bottom: 12),
+        padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
         color: context.cardColor,
         borderRadius: BorderRadius.circular(20),
@@ -548,6 +550,7 @@ class _GoalCardItem extends StatelessWidget {
           ),
         ],
       ),
+    ),
     );
   }
 }

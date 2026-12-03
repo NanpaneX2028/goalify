@@ -13,9 +13,11 @@ class MainGoalCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final bool isDark = context.isDarkMode;
 
-    return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-      padding: const EdgeInsets.all(20),
+    return GestureDetector(
+      onTap: () => context.push('/goal-detail/${goal.id}'),
+      child: Container(
+        margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+        padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
         color: isDark ? const Color(0xFF1E293B) : AppColors.primary,
         borderRadius: BorderRadius.circular(24),
@@ -197,6 +199,7 @@ class MainGoalCard extends StatelessWidget {
           ),
         ],
       ),
+    ),
     );
   }
 }

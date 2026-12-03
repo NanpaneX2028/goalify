@@ -322,7 +322,7 @@ class _PaywallScreenState extends State<PaywallScreen> {
                                 child: Text('Restaurer mes achats', style: TextStyle(color: Colors.white.withOpacity(0.6), fontSize: 11)),
                               ),
                               TextButton(
-                                onPressed: () {},
+                                onPressed: () => context.push('/privacy-policy'),
                                 style: TextButton.styleFrom(
                                   padding: EdgeInsets.zero,
                                   minimumSize: Size.zero,

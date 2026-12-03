@@ -6,8 +6,10 @@ import '../../features/auth/screens/register_screen.dart';
 import '../../features/dashboard/screens/dashboard_screen.dart';
 import '../../features/new_goal/screens/new_goal_screen.dart';
 import '../../features/goals/screens/goals_screen.dart';
+import '../../features/goals/screens/goal_detail_screen.dart';
 import '../../features/profile/screens/profile_screen.dart';
 import '../../features/settings/screens/settings_screen.dart';
+import '../../features/settings/screens/privacy_policy_screen.dart';
 import '../../features/paywall/screens/paywall_screen.dart';
 
 final appRouter = GoRouter(
@@ -42,12 +44,22 @@ final appRouter = GoRouter(
       builder: (context, state) => const GoalsScreen(),
     ),
     GoRoute(
+      path: '/goal-detail/:id',
+      builder: (context, state) => GoalDetailScreen(
+        goalId: state.pathParameters['id'] ?? '',
+      ),
+    ),
+    GoRoute(
       path: '/profile',
       builder: (context, state) => const ProfileScreen(),
     ),
     GoRoute(
       path: '/settings',
       builder: (context, state) => const SettingsScreen(),
+    ),
+    GoRoute(
+      path: '/privacy-policy',
+      builder: (context, state) => const PrivacyPolicyScreen(),
     ),
     GoRoute(
       path: '/paywall',

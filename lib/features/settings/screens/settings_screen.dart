@@ -68,6 +68,14 @@ class SettingsScreen extends StatelessWidget {
                 subtitle: 'Gérer ou annuler votre abonnement actif',
                 onTap: () => _showCancelSubscriptionDialog(context),
               ),
+              const SizedBox(height: 8),
+              _SettingsTile(
+                icon: Icons.privacy_tip_rounded,
+                iconColor: const Color(0xFF10B981),
+                title: 'Politique de Confidentialité',
+                subtitle: 'Protection des données, RGPD & droits',
+                onTap: () => context.push('/privacy-policy'),
+              ),
 
               const SizedBox(height: 24),
 

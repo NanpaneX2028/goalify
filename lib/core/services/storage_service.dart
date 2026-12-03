@@ -12,6 +12,7 @@ class StorageService {
   static const String _activityHistoryKey = 'activity_history_map';
   static const String _authTokenKey = 'auth_token';
   static const String _themeModeKey = 'theme_mode_setting';
+  static const String _isFirstGoalCreationKey = 'is_first_goal_creation_flag';
 
   final SharedPreferences _prefs;
 
@@ -20,6 +21,13 @@ class StorageService {
   static Future<StorageService> init() async {
     final prefs = await SharedPreferences.getInstance();
     return StorageService(prefs);
+  }
+
+  // ── FIRST GOAL CREATION FLAG ─────────────────────────
+  bool isFirstGoalCreation() => _prefs.getBool(_isFirstGoalCreationKey) ?? false;
+
+  Future<void> setFirstGoalCreationFlag(bool flag) async {
+    await _prefs.setBool(_isFirstGoalCreationKey, flag);
   }
 
   // ── THEME MODE ───────────────────────────────────────
@@ -53,6 +61,7 @@ class StorageService {
     await _prefs.remove(_lastActiveDateKey);
     await _prefs.remove(_activityHistoryKey);
     await _prefs.remove(_authTokenKey);
+    await _prefs.remove(_isFirstGoalCreationKey);
   }
 
   // ── USER PROFILE ─────────────────────────────────────

@@ -116,6 +116,16 @@ class _NewGoalScreenState extends State<NewGoalScreen> {
           _smartResult = result;
         });
         _scrollToBottom();
+
+        // 🚀 NOUVEAU COMPTE : Affichage automatique du Paywall dès la première reformulation
+        final goalProvider = context.read<GoalProvider>();
+        if (goalProvider.isFirstGoalCreation) {
+          await goalProvider.setGoalFromSmartResult(result);
+          await goalProvider.markFirstGoalCreated();
+          if (mounted) {
+            context.push('/paywall');
+          }
+        }
       }
     } catch (e) {
       if (mounted) {
