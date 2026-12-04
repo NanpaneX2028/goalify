@@ -33,7 +33,7 @@ class GoalProvider extends ChangeNotifier {
     _user = _storageService.loadUserProfile();
     _mainGoal = _storageService.loadMainGoal();
     _allGoals = _storageService.loadAllGoals();
-    _journeySteps = _storageService.loadJourneySteps();
+    _journeySteps = _storageService.loadJourneyStepsForGoal(_mainGoal.id);
 
     if (_allGoals.isEmpty) {
       _allGoals = [_mainGoal];
@@ -41,6 +41,33 @@ class GoalProvider extends ChangeNotifier {
     }
 
     notifyListeners();
+
+    // Synchronisation automatique depuis le Cloud PostgreSQL lors du chargement
+    fetchAndSyncUserGoalsFromServer();
+  }
+
+  // ── RÉCUPÉRATION MULTI-APPAREILS DEPUIS POSTGRESQL ─────────
+  Future<void> fetchAndSyncUserGoalsFromServer() async {
+    if (_user.id.isEmpty || _user.id == 'mock_user_1') return;
+
+    final token = _storageService.getAuthToken();
+    final remoteGoals = await GoalClientService.fetchUserGoalsFromServer(
+      userId: _user.id,
+      authToken: token,
+    );
+
+    if (remoteGoals != null && remoteGoals.isNotEmpty) {
+      _allGoals = remoteGoals;
+      _mainGoal = _allGoals.firstWhere(
+        (g) => g.status == 'en_cours',
+        orElse: () => _allGoals.first,
+      );
+      _journeySteps = _storageService.loadJourneyStepsForGoal(_mainGoal.id);
+
+      await _storageService.saveMainGoal(_mainGoal);
+      await _storageService.saveAllGoals(_allGoals);
+      notifyListeners();
+    }
   }
 
   // ── REINITIALISER L'ETAT LORS D'UNE NOUVELLE CONNEXION/INSCRIPTION ──
@@ -73,15 +100,18 @@ class GoalProvider extends ChangeNotifier {
       _user = authenticatedUser;
       _allGoals = _storageService.loadAllGoals();
       _mainGoal = _storageService.loadMainGoal();
-      _journeySteps = _storageService.loadJourneySteps();
+      _journeySteps = _storageService.loadJourneyStepsForGoal(_mainGoal.id);
     }
 
     await _saveUserProfileAndSync();
     await _storageService.saveMainGoal(_mainGoal);
     await _storageService.saveAllGoals(_allGoals);
-    await _storageService.saveJourneySteps(_journeySteps);
+    await _storageService.saveJourneyStepsForGoal(_mainGoal.id, _journeySteps);
 
     notifyListeners();
+
+    // Synchronisation Cloud pour récupérer les objectifs créés sur d'autres appareils
+    await fetchAndSyncUserGoalsFromServer();
   }
 
   Future<void> logout() async {
@@ -202,7 +232,7 @@ class GoalProvider extends ChangeNotifier {
 
     await _storageService.saveMainGoal(_mainGoal);
     await _storageService.saveAllGoals(_allGoals);
-    await _storageService.saveJourneySteps(_journeySteps);
+    await _storageService.saveJourneyStepsForGoal(_mainGoal.id, _journeySteps);
 
     // Synchronisation vers PostgreSQL Railway
     await _syncGoalToServer(_mainGoal, _journeySteps);
@@ -210,11 +240,15 @@ class GoalProvider extends ChangeNotifier {
     await addXp(20);
   }
 
-  // ── DÉFINIR COMME OBJECTIF PRINCIPAL ─────────────────
+  // ── DÉFINIR COMME OBJECTIF PRINCIPAL ET CHARGER SA ROADMAP ─────────
   Future<void> setActiveGoal(MainGoal goal) async {
     _mainGoal = goal;
+    _journeySteps = _storageService.loadJourneyStepsForGoal(goal.id);
+
     await _storageService.saveMainGoal(_mainGoal);
-    await _syncGoalToServer(_mainGoal);
+    await _storageService.saveJourneyStepsForGoal(_mainGoal.id, _journeySteps);
+
+    await _syncGoalToServer(_mainGoal, _journeySteps);
     notifyListeners();
   }
 
@@ -246,7 +280,7 @@ class GoalProvider extends ChangeNotifier {
     await _storageService.saveAllGoals(_allGoals);
 
     // Synchronisation de la mise à jour
-    await _syncGoalToServer(updatedGoal);
+    await _syncGoalToServer(updatedGoal, _journeySteps);
 
     if (isNowComplete) {
       await addXp(goal.xpReward);
@@ -263,6 +297,7 @@ class GoalProvider extends ChangeNotifier {
     if (_mainGoal.id == goalId) {
       if (_allGoals.isNotEmpty) {
         _mainGoal = _allGoals.first;
+        _journeySteps = _storageService.loadJourneyStepsForGoal(_mainGoal.id);
       } else {
         _mainGoal = const MainGoal(
           id: 'initial_goal',
@@ -275,8 +310,10 @@ class GoalProvider extends ChangeNotifier {
           xpReward: 150,
         );
         _allGoals = [];
+        _journeySteps = [];
       }
       await _storageService.saveMainGoal(_mainGoal);
+      await _storageService.saveJourneyStepsForGoal(_mainGoal.id, _journeySteps);
     }
 
     await _storageService.saveAllGoals(_allGoals);
@@ -349,7 +386,7 @@ class GoalProvider extends ChangeNotifier {
     }
 
     await _storageService.saveMainGoal(_mainGoal);
-    await _storageService.saveJourneySteps(_journeySteps);
+    await _storageService.saveJourneyStepsForGoal(_mainGoal.id, _journeySteps);
 
     // Synchroniser l'objectif mis à jour vers Railway
     await _syncGoalToServer(_mainGoal, _journeySteps);

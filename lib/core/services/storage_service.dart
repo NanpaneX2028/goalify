@@ -119,7 +119,7 @@ class StorageService {
     await _prefs.setString(_allGoalsKey, jsonEncode(jsonList));
   }
 
-  // ── JOURNEY STEPS ────────────────────────────────────
+  // ── JOURNEY STEPS PAR OBJECTIF ────────────────────────
   List<JourneyStep> loadJourneySteps() {
     final raw = _prefs.getString(_journeyStepsKey);
     if (raw != null) {
@@ -133,9 +133,28 @@ class StorageService {
     return MockData.journeySteps;
   }
 
+  List<JourneyStep> loadJourneyStepsForGoal(String goalId) {
+    final raw = _prefs.getString('${_journeyStepsKey}_$goalId');
+    if (raw != null) {
+      try {
+        final list = jsonDecode(raw) as List<dynamic>;
+        return list.map((item) => JourneyStep.fromJson(item as Map<String, dynamic>)).toList();
+      } catch (e) {
+        debugPrint('Error loading journey steps for goal $goalId: $e');
+      }
+    }
+    return loadJourneySteps();
+  }
+
   Future<void> saveJourneySteps(List<JourneyStep> steps) async {
     final jsonList = steps.map((step) => step.toJson()).toList();
     await _prefs.setString(_journeyStepsKey, jsonEncode(jsonList));
+  }
+
+  Future<void> saveJourneyStepsForGoal(String goalId, List<JourneyStep> steps) async {
+    final jsonList = steps.map((step) => step.toJson()).toList();
+    await _prefs.setString('${_journeyStepsKey}_$goalId', jsonEncode(jsonList));
+    await saveJourneySteps(steps);
   }
 
   // ── STREAK & ACTIVITY HISTORY (GITHUB-STYLE) ──────────

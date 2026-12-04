@@ -11,7 +11,7 @@ class GoalClientService {
     List<JourneyStep>? steps,
     String? authToken,
   }) async {
-    if (userId.isEmpty) return;
+    if (userId.isEmpty || userId == 'mock_user_1') return;
 
     try {
       final response = await http.post(
@@ -37,12 +37,47 @@ class GoalClientService {
     }
   }
 
+  static Future<List<MainGoal>?> fetchUserGoalsFromServer({
+    required String userId,
+    String? authToken,
+  }) async {
+    if (userId.isEmpty || userId == 'mock_user_1') return null;
+
+    try {
+      final response = await http.get(
+        Uri.parse('${AppConfig.apiBaseUrl}/goals?userId=$userId'),
+        headers: {
+          'Content-Type': 'application/json',
+          if (authToken != null) 'Authorization': 'Bearer $authToken',
+        },
+      ).timeout(const Duration(seconds: 10));
+
+      if (response.statusCode == 200) {
+        final data = jsonDecode(response.body) as Map<String, dynamic>;
+        final goalsJson = data['goals'] as List<dynamic>?;
+        if (goalsJson != null) {
+          final List<MainGoal> remoteGoals = [];
+          for (final item in goalsJson) {
+            final goalMap = item as Map<String, dynamic>;
+            final mainGoal = MainGoal.fromJson(goalMap);
+            remoteGoals.add(mainGoal);
+          }
+          debugPrint('✅ [GOALS FETCHED] ${remoteGoals.length} objectifs récupérés de PostgreSQL (Railway)');
+          return remoteGoals;
+        }
+      }
+    } catch (e) {
+      debugPrint('⚠️ [GOALS FETCH ERROR] $e');
+    }
+    return null;
+  }
+
   static Future<void> deleteGoalFromServer({
     required String userId,
     required String goalId,
     String? authToken,
   }) async {
-    if (userId.isEmpty || goalId.isEmpty) return;
+    if (userId.isEmpty || goalId.isEmpty || userId == 'mock_user_1') return;
 
     try {
       final response = await http.delete(
