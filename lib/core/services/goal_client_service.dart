@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import '../config/app_config.dart';
+import '../services/storage_service.dart';
 import '../../features/dashboard/models/dashboard_models.dart';
 
 class GoalClientService {
@@ -40,6 +41,7 @@ class GoalClientService {
   static Future<List<MainGoal>?> fetchUserGoalsFromServer({
     required String userId,
     String? authToken,
+    StorageService? storageService,
   }) async {
     if (userId.isEmpty || userId == 'mock_user_1') return null;
 
@@ -61,8 +63,19 @@ class GoalClientService {
             final goalMap = item as Map<String, dynamic>;
             final mainGoal = MainGoal.fromJson(goalMap);
             remoteGoals.add(mainGoal);
+
+            // Sauvegarder les étapes spécifiques de chaque objectif en local
+            final stepsJson = goalMap['steps'] as List<dynamic>?;
+            if (stepsJson != null && storageService != null) {
+              final parsedSteps = stepsJson
+                  .map((s) => JourneyStep.fromJson(s as Map<String, dynamic>))
+                  .toList();
+              if (parsedSteps.isNotEmpty) {
+                await storageService.saveJourneyStepsForGoal(mainGoal.id, parsedSteps);
+              }
+            }
           }
-          debugPrint('✅ [GOALS FETCHED] ${remoteGoals.length} objectifs récupérés de PostgreSQL (Railway)');
+          debugPrint('✅ [GOALS FETCHED] ${remoteGoals.length} objectifs & roadmaps synchronisés depuis PostgreSQL (Railway)');
           return remoteGoals;
         }
       }

@@ -61,7 +61,7 @@ class AiService {
     return 'Pousse ta réflexion un peu plus loin. Quel est ton plus grand défi ?';
   }
 
-  // ── 2. Reformuler l'objectif en SMART + Roadmap dynamique (Backend Railway)
+  // ── 2. Reformulate SMART Goal (Minimum 8 Jalons) ─────────────────────
   Future<SmartGoalResult> reformulateSMART(String rawGoal) async {
     try {
       final response = await http.post(
@@ -71,7 +71,7 @@ class AiService {
           'messages': _conversationHistory,
           'rawGoal': rawGoal,
         }),
-      ).timeout(const Duration(seconds: 12));
+      ).timeout(const Duration(seconds: 15));
 
       if (response.statusCode == 200) {
         final data = jsonDecode(response.body) as Map<String, dynamic>;
@@ -84,20 +84,24 @@ class AiService {
       debugPrint('Fallback local reformulateSMART: $e');
     }
 
-    // Fallback local sécurisé
+    // Fallback local avec au moins 8 jalons
     return SmartGoalResult(
-      reformulated: 'Atteindre avec succès : "$rawGoal" en suivant une discipline de maître pendant 30 jours.',
+      reformulated: 'Atteindre avec succès : "$rawGoal" en suivant une discipline de maître sur 8 étapes.',
       specific: 'Engagement absolu et ciblé sur le résultat clé',
       measurable: 'Suivi quotidien rigoureux validé',
       achievable: 'Calibré sur vos forces par le maître',
       relevant: 'Aligné avec votre destinée et vos ambitions',
-      timeBound: 'Échéance impérative fixée à 30 jours',
+      timeBound: 'Échéance impérative fixée à 60 jours',
       tip: 'Écoute la voix de la discipline plutôt que celle de la facilité.',
       milestones: [
-        const Milestone(title: 'Étape 1 : Purification & Cadrage', description: 'Élimine les distractions et définis ton sanctuaire de travail.'),
-        const Milestone(title: 'Étape 2 : L\'Épreuve du Feu', description: 'Accomplis 7 sessions consécutives sans un seul jour de relâchement.'),
-        const Milestone(title: 'Étape 3 : Maîtrise & Rythme', description: 'Augmente la cadence et surmonte ton premier vrai plateau de fatigue.'),
-        const Milestone(title: 'Étape 4 : L\'Ascension Finale', description: 'Réalise l\'ultime épreuve et récolte les fruits de ta constance.')
+        const Milestone(title: 'Étape 1 : Diagnostic & Purification', description: 'Éliminez les distractions et posez le sanctuaire de travail.'),
+        const Milestone(title: 'Étape 2 : Stratégie & Outillage', description: 'Configurez les outils et la méthode d\'exécution quotidienne.'),
+        const Milestone(title: 'Étape 3 : L\'Épreuve du Feu', description: 'Accomplissez vos premières sessions avec régularité.'),
+        const Milestone(title: 'Étape 4 : Premier Palier de Discipline', description: 'Stabilisez votre rythme et surmontez la résistance initiale.'),
+        const Milestone(title: 'Étape 5 : Accélération & Intensité', description: 'Augmentez la charge de travail et la précision opérationnelle.'),
+        const Milestone(title: 'Étape 6 : Maîtrise des Obstacles', description: 'Surmontez les imprévus avec les tactiques du mentor.'),
+        const Milestone(title: 'Étape 7 : Consolidation des Acquis', description: 'Sécurisez vos résultats et préparez l\'assaut final.'),
+        const Milestone(title: 'Étape 8 : L\'Ascension Ultime', description: 'Réalisez l\'ultime épreuve et récoltez la victoire SMART.'),
       ],
     );
   }

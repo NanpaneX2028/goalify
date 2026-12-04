@@ -54,6 +54,7 @@ class GoalProvider extends ChangeNotifier {
     final remoteGoals = await GoalClientService.fetchUserGoalsFromServer(
       userId: _user.id,
       authToken: token,
+      storageService: _storageService,
     );
 
     if (remoteGoals != null && remoteGoals.isNotEmpty) {
