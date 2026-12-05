@@ -6,6 +6,7 @@ import '../../../core/services/storage_service.dart';
 import '../../../core/state/goal_provider.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text_styles.dart';
+import '../../../core/widgets/app_toast.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -47,23 +48,13 @@ class _LoginScreenState extends State<LoginScreen> {
         await goalProvider.onUserAuthenticated(result.user, isNewUser: false);
 
         if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text('Bienvenue ${result.user.name} ! 🎯'),
-              backgroundColor: const Color(0xFF166534),
-            ),
-          );
+          AppToast.showSuccess(context, 'Bienvenue ${result.user.name} ! 🎯');
           context.go('/dashboard');
         }
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(e.toString().replaceAll('Exception: ', '')),
-            backgroundColor: Colors.red,
-          ),
-        );
+        AppToast.showError(context, e.toString().replaceAll('Exception: ', ''));
       }
     } finally {
       if (mounted) setState(() => _isLoading = false);

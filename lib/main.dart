@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
+import 'core/localization/locale_provider.dart';
 import 'core/router/app_router.dart';
 import 'core/services/storage_service.dart';
 import 'core/state/goal_provider.dart';
@@ -14,6 +15,7 @@ void main() async {
   final storageService = await StorageService.init();
   final goalProvider = GoalProvider(storageService);
   final themeProvider = ThemeProvider(storageService);
+  final localeProvider = LocaleProvider(storageService);
 
   // Force l'orientation portrait sur l'écran
   await SystemChrome.setPreferredOrientations([
@@ -32,6 +34,7 @@ void main() async {
       providers: [
         ChangeNotifierProvider<GoalProvider>.value(value: goalProvider),
         ChangeNotifierProvider<ThemeProvider>.value(value: themeProvider),
+        ChangeNotifierProvider<LocaleProvider>.value(value: localeProvider),
       ],
       child: const GoalifyApp(),
     ),
@@ -43,12 +46,13 @@ class GoalifyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Consumer<ThemeProvider>(
-      builder: (context, themeProvider, child) {
+    return Consumer2<ThemeProvider, LocaleProvider>(
+      builder: (context, themeProvider, localeProvider, child) {
         return MaterialApp.router(
           title: 'Goalify',
           debugShowCheckedModeBanner: false,
           routerConfig: appRouter,
+          locale: localeProvider.getLocale(context),
           themeMode: themeProvider.themeMode, // S'adapte au système par défaut
           theme: ThemeData(
             useMaterial3: true,

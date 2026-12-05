@@ -2,9 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
+import '../../../core/localization/locale_provider.dart';
 import '../../../core/state/goal_provider.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text_styles.dart';
+import '../../../core/widgets/app_toast.dart';
 import '../../new_goal/services/ai_service.dart';
 import '../models/dashboard_models.dart';
 import '../widgets/dashboard_app_bar.dart';
@@ -126,10 +128,12 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   ),
                   onPressed: () async {
                     setStateModal(() => isLoadingTip = true);
+                    final lang = context.read<LocaleProvider>().activeLanguageCode;
                     final tip = await aiService.getMilestoneTip(
                       goalProvider.mainGoal.title,
                       step.title,
                       step.description,
+                      language: lang,
                     );
                     setStateModal(() {
                       mentorTip = tip;
@@ -219,12 +223,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     onPressed: () {
                       Navigator.pop(ctx);
                       goalProvider.completeStep(step.id);
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
-                          content: Text('Étape validée ! +30 XP ⭐ & Streak mis à jour 🔥'),
-                          duration: Duration(seconds: 2),
-                        ),
-                      );
+                      AppToast.showXp(context, 'Étape validée ! +30 XP ⭐ & Streak mis à jour 🔥');
                     },
                     child: const Text('Valider cette étape (+30 XP)', style: TextStyle(fontWeight: FontWeight.bold)),
                   ),

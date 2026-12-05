@@ -4,7 +4,9 @@ import 'package:provider/provider.dart';
 import '../../../core/state/goal_provider.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text_styles.dart';
+import '../../../core/widgets/app_toast.dart';
 import '../../../core/theme/theme_provider.dart';
+import '../../../core/localization/locale_provider.dart';
 import '../../dashboard/models/dashboard_models.dart';
 
 class SettingsScreen extends StatelessWidget {
@@ -151,6 +153,75 @@ class SettingsScreen extends StatelessWidget {
                 },
               ),
 
+              const SizedBox(height: 16),
+
+              // ── Langue de l'application ─────────────────────────────
+              Consumer<LocaleProvider>(
+                builder: (context, localeProvider, child) {
+                  return Container(
+                    padding: const EdgeInsets.all(16),
+                    decoration: BoxDecoration(
+                      color: context.cardColor,
+                      borderRadius: BorderRadius.circular(16),
+                      border: Border.all(color: context.borderColor),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withOpacity(0.03),
+                          blurRadius: 6,
+                          offset: const Offset(0, 2),
+                        ),
+                      ],
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            const Icon(Icons.language_rounded, color: AppColors.primary, size: 20),
+                            const SizedBox(width: 10),
+                            Text(
+                              'Langue de l\'application & Mentor',
+                              style: AppTextStyles.title.copyWith(fontSize: 14, fontWeight: FontWeight.bold),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 12),
+                        SizedBox(
+                          width: double.infinity,
+                          child: SegmentedButton<String>(
+                            segments: const [
+                              ButtonSegment(
+                                value: 'system',
+                                label: Text('Système'),
+                                icon: Icon(Icons.phone_android_rounded, size: 15),
+                              ),
+                              ButtonSegment(
+                                value: 'fr',
+                                label: Text('Français'),
+                                icon: Text('🇫🇷', style: TextStyle(fontSize: 14)),
+                              ),
+                              ButtonSegment(
+                                value: 'en',
+                                label: Text('English'),
+                                icon: Text('🇬🇧', style: TextStyle(fontSize: 14)),
+                              ),
+                            ],
+                            selected: {localeProvider.languageCode},
+                            onSelectionChanged: (newSelection) {
+                              localeProvider.setLanguageCode(newSelection.first);
+                              AppToast.showSuccess(
+                                context,
+                                newSelection.first == 'en' ? 'Language switched to English!' : 'Langue modifiée en Français !',
+                              );
+                            },
+                          ),
+                        ),
+                      ],
+                    ),
+                  );
+                },
+              ),
+
               const SizedBox(height: 24),
 
               // ── Section 3 : Compte & Sécurité ────────────────────────
@@ -288,9 +359,7 @@ class SettingsScreen extends StatelessWidget {
           TextButton(
             onPressed: () {
               Navigator.pop(ctx);
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('Demande de résiliation enregistrée.')),
-              );
+              AppToast.showInfo(context, 'Demande de résiliation enregistrée.');
             },
             child: const Text('Confirmer la résiliation', style: TextStyle(color: Colors.red)),
           ),

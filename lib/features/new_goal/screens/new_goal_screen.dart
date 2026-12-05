@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
+import '../../../core/localization/locale_provider.dart';
 import '../../../core/state/goal_provider.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text_styles.dart';
+import '../../../core/widgets/app_toast.dart';
 import '../models/chat_message.dart';
 import '../services/ai_service.dart';
 import '../widgets/chat_bubble.dart';
@@ -44,7 +46,8 @@ class _NewGoalScreenState extends State<NewGoalScreen> {
     setState(() => _isLoading = true);
 
     try {
-      final greeting = await _aiService.getInitialGreeting();
+      final lang = context.read<LocaleProvider>().activeLanguageCode;
+      final greeting = await _aiService.getInitialGreeting(language: lang);
       if (mounted) {
         setState(() {
           _isLoading = false;
@@ -54,10 +57,13 @@ class _NewGoalScreenState extends State<NewGoalScreen> {
       }
     } catch (e) {
       if (mounted) {
+        final lang = context.read<LocaleProvider>().activeLanguageCode;
         setState(() {
           _isLoading = false;
           _messages.add(ChatMessage.mentor(
-            'Salutations, élève. Expose-moi ta vision et ton ambition pour ce trimestre.',
+            lang == 'en'
+                ? 'Greetings, student. State your vision and ambition for this quarter.'
+                : 'Salutations, élève. Expose-moi ta vision et ton ambition pour ce trimestre.',
           ));
         });
         _scrollToBottom();
@@ -85,7 +91,8 @@ class _NewGoalScreenState extends State<NewGoalScreen> {
     }
 
     try {
-      final mentorReply = await _aiService.getNextQuestion(text);
+      final lang = context.read<LocaleProvider>().activeLanguageCode;
+      final mentorReply = await _aiService.getNextQuestion(text, language: lang);
       if (mounted) {
         setState(() {
           _isLoading = false;
@@ -95,10 +102,13 @@ class _NewGoalScreenState extends State<NewGoalScreen> {
       }
     } catch (e) {
       if (mounted) {
+        final lang = context.read<LocaleProvider>().activeLanguageCode;
         setState(() {
           _isLoading = false;
           _messages.add(ChatMessage.mentor(
-            'Pousse ta réflexion un peu plus loin. Quel est le résultat concret attendu ?',
+            lang == 'en'
+                ? 'Push your reflection further. What is the key concrete result expected?'
+                : 'Pousse ta réflexion un peu plus loin. Quel est le résultat concret attendu ?',
           ));
         });
         _scrollToBottom();
@@ -108,7 +118,8 @@ class _NewGoalScreenState extends State<NewGoalScreen> {
 
   Future<void> _generateSmartGoal(String userVision) async {
     try {
-      final result = await _aiService.reformulateSMART(userVision);
+      final lang = context.read<LocaleProvider>().activeLanguageCode;
+      final result = await _aiService.reformulateSMART(userVision, language: lang);
       if (mounted) {
         setState(() {
           _isLoading = false;
@@ -130,9 +141,7 @@ class _NewGoalScreenState extends State<NewGoalScreen> {
     } catch (e) {
       if (mounted) {
         setState(() => _isLoading = false);
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Erreur lors de la génération. Réessayez.')),
-        );
+        AppToast.showError(context, 'Erreur lors de la génération. Réessayez.');
       }
     }
   }
@@ -143,12 +152,7 @@ class _NewGoalScreenState extends State<NewGoalScreen> {
     await goalProvider.setGoalFromSmartResult(_smartResult!);
 
     if (mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Objectif SMART & Roadmap enregistrés avec succès ! 🎯'),
-          duration: Duration(seconds: 2),
-        ),
-      );
+      AppToast.showXp(context, 'Objectif SMART & Roadmap enregistrés avec succès ! 🎯');
       context.go('/dashboard');
     }
   }

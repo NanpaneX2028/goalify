@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../../../core/state/goal_provider.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text_styles.dart';
+import '../../../core/widgets/app_toast.dart';
 import '../../dashboard/models/dashboard_models.dart';
 
 class GoalDetailScreen extends StatelessWidget {
@@ -59,9 +60,7 @@ class GoalDetailScreen extends StatelessWidget {
               IconButton(
                 icon: Icon(Icons.share_outlined, color: context.textColor, size: 20),
                 onPressed: () {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('Lien de partage généré ! 🚀')),
-                  );
+                  AppToast.showInfo(context, 'Lien de partage généré ! 🚀');
                 },
               ),
             ],
@@ -593,16 +592,9 @@ class GoalDetailScreen extends StatelessWidget {
           onPressed: () {
             if (currentStep.status == JourneyStepStatus.current) {
               provider.completeStep(currentStep.id);
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(
-                  content: Text('Session du jour validée ! +30 XP ⭐ & Streak mis à jour 🔥'),
-                  backgroundColor: Color(0xFF166534),
-                ),
-              );
+              AppToast.showXp(context, 'Session du jour validée ! +30 XP ⭐ & Streak mis à jour 🔥');
             } else {
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('Toutes les étapes actuelles sont déjà complétées ! 🎉')),
-              );
+              AppToast.showInfo(context, 'Toutes les étapes actuelles sont déjà complétées ! 🎉');
             }
           },
           icon: Image.asset('Assets/Cible brillante avec fléchette dorée.png', width: 22, height: 22),

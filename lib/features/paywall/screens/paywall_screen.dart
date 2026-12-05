@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../../../core/state/goal_provider.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text_styles.dart';
+import '../../../core/widgets/app_toast.dart';
 
 class PaywallScreen extends StatefulWidget {
   const PaywallScreen({super.key});
@@ -285,15 +286,12 @@ class _PaywallScreenState extends State<PaywallScreen> {
                               ),
                               onPressed: () {
                                 context.pop();
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  SnackBar(
-                                    content: Text(
-                                      _selectedPlanIndex == 0
-                                          ? '7 jours gratuits activés sur l\'offre Annuelle ! 💎'
-                                          : '7 jours gratuits activés sur l\'offre Mensuelle ! 💎',
-                                    ),
-                                    backgroundColor: const Color(0xFF166534),
-                                  ),
+                                AppToast.showXp(
+                                  context,
+                                  _selectedPlanIndex == 0
+                                      ? '7 jours gratuits activés sur l\'offre Annuelle ! 💎'
+                                      : '7 jours gratuits activés sur l\'offre Mensuelle ! 💎',
+                                  title: 'Abonnement Actif 💎',
                                 );
                               },
                               child: Text(

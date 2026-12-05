@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../../../core/state/goal_provider.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text_styles.dart';
+import '../../../core/widgets/app_toast.dart';
 import '../../dashboard/models/dashboard_models.dart';
 
 class GoalsScreen extends StatefulWidget {
@@ -66,12 +67,7 @@ class _GoalsScreenState extends State<GoalsScreen> {
                             isMain: isMain,
                             onSetActive: () {
                               goalProvider.setActiveGoal(goal);
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                const SnackBar(
-                                  content: Text('Déclaré comme Objectif Principal ! 🎯'),
-                                  duration: Duration(seconds: 2),
-                                ),
-                              );
+                              AppToast.showSuccess(context, 'Déclaré comme Objectif Principal ! 🎯');
                             },
                             onToggleComplete: () async {
                               final wasComplete = goal.status == 'complete';

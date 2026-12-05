@@ -12,6 +12,7 @@ class StorageService {
   static const String _activityHistoryKey = 'activity_history_map';
   static const String _authTokenKey = 'auth_token';
   static const String _themeModeKey = 'theme_mode_setting';
+  static const String _languageKey = 'language_code_setting';
   static const String _isFirstGoalCreationKey = 'is_first_goal_creation_flag';
 
   final SharedPreferences _prefs;
@@ -21,6 +22,13 @@ class StorageService {
   static Future<StorageService> init() async {
     final prefs = await SharedPreferences.getInstance();
     return StorageService(prefs);
+  }
+
+  // ── LANGUAGE CODE ────────────────────────────────────
+  String loadLanguageCode() => _prefs.getString(_languageKey) ?? 'system';
+
+  Future<void> saveLanguageCode(String code) async {
+    await _prefs.setString(_languageKey, code);
   }
 
   // ── FIRST GOAL CREATION FLAG ─────────────────────────
