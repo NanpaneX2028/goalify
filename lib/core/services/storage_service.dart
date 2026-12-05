@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../features/dashboard/models/dashboard_models.dart';
 
@@ -11,21 +12,59 @@ class StorageService {
   static const String _lastActiveDateKey = 'last_active_date';
   static const String _activityHistoryKey = 'activity_history_map';
   static const String _authTokenKey = 'auth_token';
+  static const String _refreshTokenKey = 'refresh_token';
   static const String _themeModeKey = 'theme_mode_setting';
   static const String _languageKey = 'language_code_setting';
   static const String _isFirstGoalCreationKey = 'is_first_goal_creation_flag';
+
+  static const FlutterSecureStorage _secureStorage = FlutterSecureStorage(
+    aOptions: AndroidOptions(encryptedSharedPreferences: true),
+  );
+
+  static StorageService? _instance;
+  static String? _cachedAccessToken;
+  static String? _cachedRefreshToken;
 
   final SharedPreferences _prefs;
 
   StorageService(this._prefs);
 
   static Future<StorageService> init() async {
+    if (_instance != null) return _instance!;
+
     final prefs = await SharedPreferences.getInstance();
-    return StorageService(prefs);
+
+    try {
+      _cachedAccessToken = await _secureStorage.read(key: _authTokenKey);
+      _cachedRefreshToken = await _secureStorage.read(key: _refreshTokenKey);
+
+      // Migration transparente depuis l'ancien stockage SharedPreferences non chiffré
+      final legacyToken = prefs.getString(_authTokenKey);
+      if (legacyToken != null && legacyToken.isNotEmpty) {
+        if (_cachedAccessToken == null || _cachedAccessToken!.isEmpty) {
+          _cachedAccessToken = legacyToken;
+          await _secureStorage.write(key: _authTokenKey, value: legacyToken);
+        }
+        await prefs.remove(_authTokenKey);
+      }
+    } catch (e) {
+      debugPrint('Secure storage init warning: $e');
+    }
+
+    _instance = StorageService(prefs);
+    return _instance!;
   }
 
   // ── LANGUAGE CODE ────────────────────────────────────
   String loadLanguageCode() => _prefs.getString(_languageKey) ?? 'system';
+
+  bool get isEnPreferred {
+    final code = loadLanguageCode();
+    if (code == 'en') return true;
+    if (code == 'fr') return false;
+    final systemLang = WidgetsBinding.instance.platformDispatcher.locale.languageCode.toLowerCase();
+    return !systemLang.startsWith('fr');
+  }
 
   Future<void> saveLanguageCode(String code) async {
     await _prefs.setString(_languageKey, code);
@@ -55,11 +94,41 @@ class StorageService {
     await _prefs.setString(_themeModeKey, str);
   }
 
-  // ── AUTH TOKEN ───────────────────────────────────────
-  String? getAuthToken() => _prefs.getString(_authTokenKey);
-  Future<void> saveAuthToken(String token) async => await _prefs.setString(_authTokenKey, token);
-  Future<void> clearAuthToken() async => await _prefs.remove(_authTokenKey);
-  bool get hasAuthToken => _prefs.getString(_authTokenKey) != null;
+  // ── AUTH TOKENS (STOCKAGE CHIFFRÉ) ───────────────────
+  String? getAuthToken() => _cachedAccessToken;
+  String? getRefreshToken() => _cachedRefreshToken;
+  bool get hasAuthToken => _cachedAccessToken != null && _cachedAccessToken!.isNotEmpty;
+
+  Future<void> saveAuthTokens({
+    required String accessToken,
+    String? refreshToken,
+  }) async {
+    _cachedAccessToken = accessToken;
+    await _secureStorage.write(key: _authTokenKey, value: accessToken);
+    if (refreshToken != null && refreshToken.isNotEmpty) {
+      _cachedRefreshToken = refreshToken;
+      await _secureStorage.write(key: _refreshTokenKey, value: refreshToken);
+    }
+    if (_prefs.containsKey(_authTokenKey)) {
+      await _prefs.remove(_authTokenKey);
+    }
+  }
+
+  Future<void> saveAuthToken(String token) async {
+    await saveAuthTokens(accessToken: token);
+  }
+
+  Future<void> clearAuthToken() async {
+    _cachedAccessToken = null;
+    _cachedRefreshToken = null;
+    try {
+      await _secureStorage.delete(key: _authTokenKey);
+      await _secureStorage.delete(key: _refreshTokenKey);
+    } catch (e) {
+      debugPrint('Secure storage clear warning: $e');
+    }
+    await _prefs.remove(_authTokenKey);
+  }
 
   Future<void> clearUserSession() async {
     await _prefs.remove(_userKey);
@@ -68,8 +137,8 @@ class StorageService {
     await _prefs.remove(_journeyStepsKey);
     await _prefs.remove(_lastActiveDateKey);
     await _prefs.remove(_activityHistoryKey);
-    await _prefs.remove(_authTokenKey);
     await _prefs.remove(_isFirstGoalCreationKey);
+    await clearAuthToken();
   }
 
   // ── USER PROFILE ─────────────────────────────────────
@@ -83,7 +152,7 @@ class StorageService {
         debugPrint('Error loading user profile: $e');
       }
     }
-    return MockData.user;
+    return MockData.userFor(isEnPreferred);
   }
 
   Future<void> saveUserProfile(UserProfile user) async {
@@ -101,7 +170,7 @@ class StorageService {
         debugPrint('Error loading main goal: $e');
       }
     }
-    return MockData.mainGoal;
+    return MockData.mainGoalFor(isEnPreferred);
   }
 
   Future<void> saveMainGoal(MainGoal mainGoal) async {
@@ -119,7 +188,7 @@ class StorageService {
         debugPrint('Error loading all goals: $e');
       }
     }
-    return [MockData.mainGoal];
+    return [MockData.mainGoalFor(isEnPreferred)];
   }
 
   Future<void> saveAllGoals(List<MainGoal> goals) async {
@@ -138,7 +207,7 @@ class StorageService {
         debugPrint('Error loading journey steps: $e');
       }
     }
-    return MockData.journeySteps;
+    return MockData.journeyStepsFor(isEnPreferred);
   }
 
   List<JourneyStep> loadJourneyStepsForGoal(String goalId) {

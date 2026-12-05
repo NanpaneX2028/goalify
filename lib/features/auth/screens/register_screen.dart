@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
+import '../../../core/localization/app_strings.dart';
 import '../../../core/services/auth_client_service.dart';
 import '../../../core/services/storage_service.dart';
 import '../../../core/state/goal_provider.dart';
@@ -42,16 +43,23 @@ class _RegisterScreenState extends State<RegisterScreen> {
         _nameController.text,
         _emailController.text,
         _passwordController.text,
+        isEn: AppStrings.isEnRead(context),
       );
 
       if (mounted) {
         final goalProvider = context.read<GoalProvider>();
         final storage = await StorageService.init();
-        await storage.saveAuthToken(result.token);
+        await storage.saveAuthTokens(
+          accessToken: result.token,
+          refreshToken: result.refreshToken,
+        );
         await goalProvider.onUserAuthenticated(result.user, isNewUser: true);
 
         if (mounted) {
-          AppToast.showSuccess(context, 'Compte créé avec succès ! Bienvenue ${result.user.name} 🎯');
+          AppToast.showSuccess(
+            context,
+            AppStrings.registerSuccessToast(context, result.user.name),
+          );
           context.go('/dashboard');
         }
       }
@@ -66,6 +74,12 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final enterNameMsg = AppStrings.enterNameError(context);
+    final enterEmailMsg = AppStrings.enterEmailError(context);
+    final invalidEmailMsg = AppStrings.invalidEmailError(context);
+    final createPasswordMsg = AppStrings.createPasswordError(context);
+    final minPasswordMsg = AppStrings.minRegisterPasswordError(context);
+
     return Scaffold(
       backgroundColor: context.bgColor,
       body: SafeArea(
@@ -99,7 +113,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   const SizedBox(height: 16),
 
                   Text(
-                    'Créer un Compte',
+                    AppStrings.registerTitle(context),
                     style: AppTextStyles.headlineLg.copyWith(
                       color: context.textColor,
                       fontWeight: FontWeight.bold,
@@ -110,7 +124,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   const SizedBox(height: 6),
 
                   Text(
-                    'Rejoignez Goalify et commencez à forger vos ambitions.',
+                    AppStrings.registerSubtitle(context),
+                    textAlign: TextAlign.center,
                     style: AppTextStyles.bodyMd.copyWith(
                       color: context.subtitleColor,
                     ),
@@ -123,13 +138,13 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     controller: _nameController,
                     style: TextStyle(color: context.textColor),
                     decoration: InputDecoration(
-                      labelText: 'Nom ou Pseudo',
+                      labelText: AppStrings.nameLabel(context),
                       labelStyle: TextStyle(color: context.subtitleColor),
                       prefixIcon: Icon(Icons.person_outline, color: context.subtitleColor),
                       border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
                     ),
                     validator: (val) {
-                      if (val == null || val.trim().isEmpty) return 'Entrez votre nom';
+                      if (val == null || val.trim().isEmpty) return enterNameMsg;
                       return null;
                     },
                   ),
@@ -142,14 +157,14 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     keyboardType: TextInputType.emailAddress,
                     style: TextStyle(color: context.textColor),
                     decoration: InputDecoration(
-                      labelText: 'Adresse Email',
+                      labelText: AppStrings.emailLabel(context),
                       labelStyle: TextStyle(color: context.subtitleColor),
                       prefixIcon: Icon(Icons.email_outlined, color: context.subtitleColor),
                       border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
                     ),
                     validator: (val) {
-                      if (val == null || val.trim().isEmpty) return 'Entrez votre email';
-                      if (!val.contains('@')) return 'Email invalide';
+                      if (val == null || val.trim().isEmpty) return enterEmailMsg;
+                      if (!val.contains('@')) return invalidEmailMsg;
                       return null;
                     },
                   ),
@@ -162,7 +177,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     obscureText: _obscurePassword,
                     style: TextStyle(color: context.textColor),
                     decoration: InputDecoration(
-                      labelText: 'Mot de passe',
+                      labelText: AppStrings.passwordLabel(context),
                       labelStyle: TextStyle(color: context.subtitleColor),
                       prefixIcon: Icon(Icons.lock_outline, color: context.subtitleColor),
                       suffixIcon: IconButton(
@@ -172,8 +187,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
                     ),
                     validator: (val) {
-                      if (val == null || val.isEmpty) return 'Entrez un mot de passe';
-                      if (val.length < 6) return 'Minimum 6 caractères';
+                      if (val == null || val.isEmpty) return createPasswordMsg;
+                      if (val.length < 8) return minPasswordMsg;
                       return null;
                     },
                   ),
@@ -198,7 +213,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
                               height: 24,
                               child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2),
                             )
-                          : const Text('Créer mon compte', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+                          : Text(
+                              AppStrings.createMyAccount(context),
+                              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+                            ),
                     ),
                   ),
 
@@ -209,13 +227,13 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       Text(
-                        'Déjà un compte ? ',
+                        AppStrings.alreadyHaveAccount(context),
                         style: AppTextStyles.bodySm.copyWith(color: context.subtitleColor),
                       ),
                       GestureDetector(
                         onTap: () => context.go('/login'),
                         child: Text(
-                          'Se connecter',
+                          AppStrings.signIn(context),
                           style: AppTextStyles.bodySm.copyWith(
                             color: AppColors.secondary,
                             fontWeight: FontWeight.bold,

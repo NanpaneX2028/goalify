@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/localization/app_strings.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../models/dashboard_models.dart';
@@ -66,7 +67,7 @@ class DashboardAppBar extends StatelessWidget implements PreferredSizeWidget {
                 Row(
                   children: [
                     Text(
-                      'Hey, ${user.name} !',
+                      AppStrings.greeting(context, user.name),
                       overflow: TextOverflow.ellipsis,
                       style: AppTextStyles.title.copyWith(
                         color: context.textColor,
@@ -82,14 +83,14 @@ class DashboardAppBar extends StatelessWidget implements PreferredSizeWidget {
                         borderRadius: BorderRadius.circular(10),
                       ),
                       child: Text(
-                        'Lvl ${user.level}',
+                        AppStrings.levelShort(context, user.level),
                         style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.bold),
                       ),
                     ),
                   ],
                 ),
                 Text(
-                  'Gardons le cap aujourd\'hui !',
+                  AppStrings.keepGoing(context),
                   style: AppTextStyles.bodySm.copyWith(
                     color: context.subtitleColor,
                     fontSize: 11,
@@ -104,7 +105,7 @@ class DashboardAppBar extends StatelessWidget implements PreferredSizeWidget {
             imagePath: isStreakActive
                 ? 'Assets/Icône de flamme ardente en 3D.png'
                 : 'Assets/Icône de flamme argentée en 3D.png',
-            value: '${user.streakDays}j',
+            value: AppStrings.streakShort(context, user.streakDays),
             color: isStreakActive ? const Color(0xFFF97316) : context.subtitleColor,
             bgColor: isStreakActive
                 ? (context.isDarkMode ? const Color(0xFF431407) : const Color(0xFFFFF7ED))

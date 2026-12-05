@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import '../../../core/localization/app_strings.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../models/dashboard_models.dart';
@@ -43,7 +44,7 @@ class MainGoalCard extends StatelessWidget {
                   borderRadius: BorderRadius.circular(20),
                 ),
                 child: Text(
-                  'OBJECTIF PRINCIPAL',
+                  AppStrings.mainGoal(context),
                   style: AppTextStyles.labelSm.copyWith(
                     color: Colors.white,
                     fontSize: 10,
@@ -133,13 +134,13 @@ class MainGoalCard extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                'Progression du parcours',
+                AppStrings.pathProgress(context),
                 style: AppTextStyles.bodySm.copyWith(
                   color: Colors.white.withOpacity(0.8),
                 ),
               ),
               Text(
-                '${(goal.progress * 100).round()}% (${goal.stepsCompleted}/${goal.stepsTotal} étapes)',
+                '${(goal.progress * 100).round()}% (${AppStrings.stepsProgressCount(context, goal.stepsCompleted, goal.stepsTotal)})',
                 style: AppTextStyles.bodySm.copyWith(
                   color: AppColors.secondary,
                   fontWeight: FontWeight.bold,
@@ -183,7 +184,7 @@ class MainGoalCard extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Text(
-                    'VOIR TOUS MES OBJECTIFS',
+                    AppStrings.seeAllGoals(context),
                     style: AppTextStyles.labelMd.copyWith(
                       color: isDark ? Colors.black : AppColors.primary,
                       fontWeight: FontWeight.bold,
@@ -211,11 +212,12 @@ class _StatusBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final (Color bg, Color text, String label) = switch (status) {
-      'en_cours'  => (const Color(0xFFDCFCE7), const Color(0xFF166534), 'En cours'),
-      'complete'  => (const Color(0xFFFEF3C7), const Color(0xFFB45309), 'Complété'),
-      'pause'     => (Colors.white24, Colors.white70, 'En pause'),
-      _           => (Colors.white24, Colors.white70, status),
+    final String label = AppStrings.goalStatusLabel(context, status);
+    final (Color bg, Color text) = switch (status) {
+      'en_cours'  => (const Color(0xFFDCFCE7), const Color(0xFF166534)),
+      'complete'  => (const Color(0xFFFEF3C7), const Color(0xFFB45309)),
+      'pause'     => (Colors.white24, Colors.white70),
+      _           => (Colors.white24, Colors.white70),
     };
 
     return Container(

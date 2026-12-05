@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
+import '../../../core/localization/app_strings.dart';
 import '../../../core/localization/locale_provider.dart';
 import '../../../core/state/goal_provider.dart';
 import '../../../core/theme/app_colors.dart';
@@ -112,7 +113,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
               Text(
                 step.description.isNotEmpty
                     ? step.description
-                    : 'Suivez cette étape avec régularité pour progresser vers votre objectif principal.',
+                    : AppStrings.defaultStepDescription(context),
                 style: AppTextStyles.bodyMd.copyWith(color: context.subtitleColor, height: 1.4),
               ),
               const SizedBox(height: 16),
@@ -141,7 +142,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     });
                   },
                   icon: const Icon(Icons.lightbulb_rounded, size: 18),
-                  label: const Text('💡 Demander une astuce au mentor', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
+                  label: Text(AppStrings.askMentorTip(context), style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
                 ),
 
               if (isLoadingTip)
@@ -173,7 +174,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                           const Icon(Icons.auto_awesome, color: AppColors.secondary, size: 16),
                           const SizedBox(width: 6),
                           Text(
-                            'Conseil du Maître :',
+                            AppStrings.mentorAdvice(context),
                             style: AppTextStyles.labelSm.copyWith(color: context.isDarkMode ? AppColors.secondary : const Color(0xFFB45309), fontWeight: FontWeight.bold),
                           ),
                         ],
@@ -202,7 +203,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       const SizedBox(width: 10),
                       Expanded(
                         child: Text(
-                          'Étape verrouillée. Validez les étapes précédentes pour y accéder.',
+                          AppStrings.stepLockedMessage(context),
                           style: AppTextStyles.bodySm.copyWith(color: context.subtitleColor),
                         ),
                       ),
@@ -223,9 +224,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     onPressed: () {
                       Navigator.pop(ctx);
                       goalProvider.completeStep(step.id);
-                      AppToast.showXp(context, 'Étape validée ! +30 XP ⭐ & Streak mis à jour 🔥');
+                      AppToast.showXp(context, AppStrings.stepCompletedToast(context));
                     },
-                    child: const Text('Valider cette étape (+30 XP)', style: TextStyle(fontWeight: FontWeight.bold)),
+                    child: Text(AppStrings.validateStepBtn(context), style: const TextStyle(fontWeight: FontWeight.bold)),
                   ),
                 )
               else
@@ -240,7 +241,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     children: [
                       Image.asset('Assets/Validation d\'étape.png', width: 36, height: 36, fit: BoxFit.contain),
                       const SizedBox(width: 8),
-                      const Text('Étape déjà complétée !', style: TextStyle(color: Color(0xFF34D399), fontWeight: FontWeight.bold)),
+                      Text(
+                        AppStrings.stepCompletedLabel(context),
+                        style: const TextStyle(color: Color(0xFF34D399), fontWeight: FontWeight.bold),
+                      ),
                     ],
                   ),
                 ),
@@ -254,11 +258,11 @@ class _DashboardScreenState extends State<DashboardScreen> {
 
   Widget _buildBottomNav() {
     final destinations = [
-      (icon: Icons.dashboard_rounded, label: 'Accueil'),
-      (icon: Icons.emoji_events_rounded, label: 'Ligue'),
-      (icon: Icons.flag_rounded, label: 'Objectifs'),
-      (icon: Icons.account_circle_rounded, label: 'Profil'),
-      (icon: Icons.tune_rounded, label: 'Réglages'),
+      (icon: Icons.dashboard_rounded, label: AppStrings.home(context)),
+      (icon: Icons.emoji_events_rounded, label: AppStrings.league(context)),
+      (icon: Icons.flag_rounded, label: AppStrings.goals(context)),
+      (icon: Icons.account_circle_rounded, label: AppStrings.profile(context)),
+      (icon: Icons.tune_rounded, label: AppStrings.settings(context)),
     ];
 
     return Container(
@@ -285,10 +289,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
           indicatorColor: context.isDarkMode ? AppColors.accentPurple.withOpacity(0.3) : AppColors.primary.withOpacity(0.12),
           onDestinationSelected: (index) {
             if (index == 1) {
-              _showComingSoonDialog(
-                'Ligues & Compétition',
-                'Affrontez des utilisateurs de même niveau de Bronze à Diamant. Cette fonctionnalité arrive très bientôt !',
-              );
+              _showComingSoonDialog();
             } else if (index == 2) {
               context.push('/goals');
             } else if (index == 3) {
@@ -312,14 +313,14 @@ class _DashboardScreenState extends State<DashboardScreen> {
     );
   }
 
-  void _showComingSoonDialog(String title, String subtitle) {
+  void _showComingSoonDialog() {
     showModalBottomSheet(
       context: context,
       backgroundColor: context.cardColor,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
-      builder: (context) => Padding(
+      builder: (ctx) => Padding(
         padding: const EdgeInsets.all(24),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -328,7 +329,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
               width: 40,
               height: 4,
               decoration: BoxDecoration(
-                color: context.borderColor,
+                color: ctx.borderColor,
                 borderRadius: BorderRadius.circular(2),
               ),
             ),
@@ -336,29 +337,29 @@ class _DashboardScreenState extends State<DashboardScreen> {
             const Text('🏆', style: TextStyle(fontSize: 40)),
             const SizedBox(height: 12),
             Text(
-              title,
-              style: AppTextStyles.title.copyWith(color: context.textColor, fontWeight: FontWeight.bold),
+              AppStrings.leaguesTitle(ctx),
+              style: AppTextStyles.title.copyWith(color: ctx.textColor, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 8),
             Text(
-              subtitle,
+              AppStrings.leaguesSubtitle(ctx),
               textAlign: TextAlign.center,
-              style: AppTextStyles.bodyMd.copyWith(color: context.subtitleColor),
+              style: AppTextStyles.bodyMd.copyWith(color: ctx.subtitleColor),
             ),
             const SizedBox(height: 24),
             SizedBox(
               width: double.infinity,
               child: ElevatedButton(
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: context.isDarkMode ? AppColors.accentPurple : AppColors.primary,
+                  backgroundColor: ctx.isDarkMode ? AppColors.accentPurple : AppColors.primary,
                   foregroundColor: Colors.white,
                   elevation: 0,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(12),
                   ),
                 ),
-                onPressed: () => Navigator.pop(context),
-                child: const Text('Compris !'),
+                onPressed: () => Navigator.pop(ctx),
+                child: Text(AppStrings.gotIt(ctx)),
               ),
             ),
             const SizedBox(height: 12),

@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import '../../features/dashboard/models/dashboard_models.dart';
 import '../../features/new_goal/models/chat_message.dart';
+import '../services/auth_client_service.dart';
 import '../services/goal_client_service.dart';
 import '../services/storage_service.dart';
 import '../services/user_client_service.dart';
@@ -18,6 +19,7 @@ class GoalProvider extends ChangeNotifier {
   }
 
   // ── GETTERS ──────────────────────────────────────────
+  bool get _isEn => _storageService.isEnPreferred;
   UserProfile get user => _user;
   MainGoal get mainGoal => _mainGoal;
   List<MainGoal> get allGoals => _allGoals;
@@ -78,10 +80,10 @@ class GoalProvider extends ChangeNotifier {
       await _storageService.setFirstGoalCreationFlag(true);
       _user = authenticatedUser.copyWith(streakDays: 0, bestStreakDays: 0);
       _allGoals = [];
-      _mainGoal = const MainGoal(
+      _mainGoal = MainGoal(
         id: 'initial_goal',
-        title: 'Créez votre 1er Objectif',
-        subtitle: 'Appuyez sur + pour démarrer avec votre mentor IA',
+        title: _isEn ? 'Create your 1st Goal' : 'Créez votre 1er Objectif',
+        subtitle: _isEn ? 'Tap + to get started with your AI mentor' : 'Appuyez sur + pour démarrer avec votre mentor IA',
         status: 'en_cours',
         progress: 0.0,
         stepsCompleted: 0,
@@ -89,11 +91,11 @@ class GoalProvider extends ChangeNotifier {
         xpReward: 150,
       );
       _journeySteps = [
-        const JourneyStep(
+        JourneyStep(
           id: '1',
-          title: 'Initialisation du Sanctuaire',
-          description: 'Discutez avec votre mentor IA pour définir votre première ambition.',
-          label: 'À FAIRE',
+          title: _isEn ? 'Sanctuary Setup' : 'Initialisation du Sanctuaire',
+          description: _isEn ? 'Chat with your AI mentor to define your first ambition.' : 'Discutez avec votre mentor IA pour définir votre première ambition.',
+          label: _isEn ? 'TO DO' : 'À FAIRE',
           status: JourneyStepStatus.current,
         ),
       ];
@@ -116,18 +118,23 @@ class GoalProvider extends ChangeNotifier {
   }
 
   Future<void> logout() async {
+    await AuthClientService.logout(_storageService);
     await _storageService.clearUserSession();
-    _user = MockData.user;
-    _mainGoal = MockData.mainGoal;
-    _allGoals = [MockData.mainGoal];
-    _journeySteps = MockData.journeySteps;
+    _user = MockData.userFor(_isEn);
+    _mainGoal = MockData.mainGoalFor(_isEn);
+    _allGoals = [MockData.mainGoalFor(_isEn)];
+    _journeySteps = MockData.journeyStepsFor(_isEn);
     notifyListeners();
   }
 
   Future<void> _saveUserProfileAndSync() async {
     await _storageService.saveUserProfile(_user);
     final token = _storageService.getAuthToken();
-    UserClientService.syncUserProfile(_user, token);
+    UserClientService.syncUserProfile(
+      _user,
+      token,
+      storageService: _storageService,
+    );
   }
 
   Future<void> _syncGoalToServer(MainGoal goal, [List<JourneyStep>? steps]) async {
@@ -137,6 +144,7 @@ class GoalProvider extends ChangeNotifier {
       goal: goal,
       steps: steps,
       authToken: token,
+      storageService: _storageService,
     );
   }
 
@@ -146,6 +154,7 @@ class GoalProvider extends ChangeNotifier {
       userId: _user.id,
       goalId: goalId,
       authToken: token,
+      storageService: _storageService,
     );
   }
 
@@ -189,11 +198,11 @@ class GoalProvider extends ChangeNotifier {
     _allGoals = updatedList;
 
     List<JourneyStep> dynamicSteps = [];
-    dynamicSteps.add(const JourneyStep(
+    dynamicSteps.add(JourneyStep(
       id: '1',
-      title: 'Validation Objectif SMART',
-      description: 'Objectif cadré et validé par l\'intelligence artificielle.',
-      label: 'COMPLÉTÉ',
+      title: _isEn ? 'SMART Goal Validation' : 'Validation Objectif SMART',
+      description: _isEn ? 'Goal structured and validated by AI.' : 'Objectif cadré et validé par l\'intelligence artificielle.',
+      label: _isEn ? 'COMPLETED' : 'COMPLÉTÉ',
       status: JourneyStepStatus.completed,
       isLeft: false,
     ));
@@ -215,7 +224,11 @@ class GoalProvider extends ChangeNotifier {
         }
       }
 
-      String label = isCurrent ? 'ÉTAPE ACTUELLE' : (isLast ? 'OBJECTIF FINAL' : 'VERROUILLÉ');
+      String label = isCurrent
+          ? (_isEn ? 'CURRENT STEP' : 'ÉTAPE ACTUELLE')
+          : (isLast
+              ? (_isEn ? 'FINAL GOAL' : 'OBJECTIF FINAL')
+              : (_isEn ? 'LOCKED' : 'VERROUILLÉ'));
 
       dynamicSteps.add(JourneyStep(
         id: stepId,
@@ -300,10 +313,10 @@ class GoalProvider extends ChangeNotifier {
         _mainGoal = _allGoals.first;
         _journeySteps = _storageService.loadJourneyStepsForGoal(_mainGoal.id);
       } else {
-        _mainGoal = const MainGoal(
+        _mainGoal = MainGoal(
           id: 'initial_goal',
-          title: 'Créez votre 1er Objectif',
-          subtitle: 'Appuyez sur + pour démarrer avec votre mentor IA',
+          title: _isEn ? 'Create your 1st Goal' : 'Créez votre 1er Objectif',
+          subtitle: _isEn ? 'Tap + to get started with your AI mentor' : 'Appuyez sur + pour démarrer avec votre mentor IA',
           status: 'en_cours',
           progress: 0.0,
           stepsCompleted: 0,
@@ -354,7 +367,7 @@ class GoalProvider extends ChangeNotifier {
     final updatedSteps = List<JourneyStep>.from(_journeySteps);
     updatedSteps[index] = currentStep.copyWith(
       status: JourneyStepStatus.completed,
-      label: 'COMPLÉTÉ',
+      label: _isEn ? 'COMPLETED' : 'COMPLÉTÉ',
     );
 
     if (index + 1 < updatedSteps.length) {
@@ -362,7 +375,7 @@ class GoalProvider extends ChangeNotifier {
       if (nextStep.status == JourneyStepStatus.locked || nextStep.status == JourneyStepStatus.final_goal) {
         updatedSteps[index + 1] = nextStep.copyWith(
           status: JourneyStepStatus.current,
-          label: 'ÉTAPE ACTUELLE',
+          label: _isEn ? 'CURRENT STEP' : 'ÉTAPE ACTUELLE',
         );
       }
     }

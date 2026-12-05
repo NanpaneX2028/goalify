@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../localization/app_strings.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_text_styles.dart';
 
@@ -38,19 +39,19 @@ class AppToast {
   }
 
   static void showSuccess(BuildContext context, String message, {String? title}) {
-    show(context, message: message, title: title ?? 'Succès ! 🎯', type: ToastType.success);
+    show(context, message: message, title: title ?? AppStrings.toastSuccess(context), type: ToastType.success);
   }
 
   static void showXp(BuildContext context, String message, {String? title}) {
-    show(context, message: message, title: title ?? 'Victoire ! ⭐', type: ToastType.xp);
+    show(context, message: message, title: title ?? AppStrings.toastXp(context), type: ToastType.xp);
   }
 
   static void showError(BuildContext context, String message, {String? title}) {
-    show(context, message: message, title: title ?? 'Attention ⚠️', type: ToastType.error);
+    show(context, message: message, title: title ?? AppStrings.toastError(context), type: ToastType.error);
   }
 
   static void showInfo(BuildContext context, String message, {String? title}) {
-    show(context, message: message, title: title ?? 'Info 💡', type: ToastType.info);
+    show(context, message: message, title: title ?? AppStrings.toastInfo(context), type: ToastType.info);
   }
 }
 

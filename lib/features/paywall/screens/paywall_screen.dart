@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
+import '../../../core/localization/app_strings.dart';
+import '../../../core/services/revenue_cat_service.dart';
 import '../../../core/state/goal_provider.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text_styles.dart';
@@ -14,8 +16,75 @@ class PaywallScreen extends StatefulWidget {
 }
 
 class _PaywallScreenState extends State<PaywallScreen> {
-  // 0 = Annuel (sélectionné par défaut), 1 = Mensuel
   int _selectedPlanIndex = 0;
+  bool _isProcessing = false;
+
+  Future<void> _handlePurchase(String userId) async {
+    if (_isProcessing) return;
+
+    if (!RevenueCatService.isConfigured) {
+      AppToast.showError(context, AppStrings.paymentsNotConfiguredToast(context));
+      return;
+    }
+
+    setState(() => _isProcessing = true);
+    try {
+      await RevenueCatService.init(userId);
+      final offerings = await RevenueCatService.getOfferings();
+      final current = offerings?.current;
+      final package = _selectedPlanIndex == 0 ? current?.annual : current?.monthly;
+
+      if (package == null) {
+        if (mounted) AppToast.showError(context, AppStrings.purchaseFailedToast(context));
+        return;
+      }
+
+      final success = await RevenueCatService.purchasePackage(package);
+      if (!mounted) return;
+
+      if (success) {
+        context.pop();
+        AppToast.showXp(
+          context,
+          AppStrings.trialActivatedToast(context, _selectedPlanIndex == 0),
+          title: AppStrings.subscriptionActiveTitle(context),
+        );
+      } else {
+        AppToast.showError(context, AppStrings.purchaseFailedToast(context));
+      }
+    } finally {
+      if (mounted) setState(() => _isProcessing = false);
+    }
+  }
+
+  Future<void> _handleRestore(String userId) async {
+    if (_isProcessing) return;
+
+    if (!RevenueCatService.isConfigured) {
+      AppToast.showError(context, AppStrings.paymentsNotConfiguredToast(context));
+      return;
+    }
+
+    setState(() => _isProcessing = true);
+    try {
+      await RevenueCatService.init(userId);
+      final restored = await RevenueCatService.restorePurchases();
+      if (!mounted) return;
+
+      if (restored) {
+        context.pop();
+        AppToast.showXp(
+          context,
+          AppStrings.restoreSuccessToast(context),
+          title: AppStrings.subscriptionActiveTitle(context),
+        );
+      } else {
+        AppToast.showInfo(context, AppStrings.restoreNoneToast(context));
+      }
+    } finally {
+      if (mounted) setState(() => _isProcessing = false);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -27,7 +96,6 @@ class _PaywallScreenState extends State<PaywallScreen> {
           backgroundColor: AppColors.splashBackground,
           body: Stack(
             children: [
-              // ── Fond Dégradé & Lueurs Obitales ───────────────────
               Container(
                 width: double.infinity,
                 height: double.infinity,
@@ -44,7 +112,6 @@ class _PaywallScreenState extends State<PaywallScreen> {
                 ),
               ),
 
-              // Halo lumineux derrière le header
               Positioned(
                 top: -40,
                 left: MediaQuery.of(context).size.width / 2 - 120,
@@ -64,11 +131,9 @@ class _PaywallScreenState extends State<PaywallScreen> {
                 ),
               ),
 
-              // ── Contenu Scrollable ────────────────────────────────
               SafeArea(
                 child: Column(
                   children: [
-                    // Barre du haut : Bouton Fermer X
                     Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                       child: Row(
@@ -81,16 +146,16 @@ class _PaywallScreenState extends State<PaywallScreen> {
                                 color: Colors.white.withOpacity(0.12),
                                 borderRadius: BorderRadius.circular(20),
                               ),
-                              child: const Row(
+                              child: Row(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
-                                  Icon(Icons.star_rounded, color: AppColors.secondary, size: 14),
-                                  SizedBox(width: 4),
+                                  const Icon(Icons.star_rounded, color: AppColors.secondary, size: 14),
+                                  const SizedBox(width: 4),
                                   Flexible(
                                     child: Text(
-                                      '4.9/5 • +2 400 Membres',
+                                      AppStrings.paywallSocialProof(context),
                                       overflow: TextOverflow.ellipsis,
-                                      style: TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold),
+                                      style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold),
                                     ),
                                   ),
                                 ],
@@ -117,7 +182,6 @@ class _PaywallScreenState extends State<PaywallScreen> {
                       child: ListView(
                         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
                         children: [
-                          // Héro Mascot Paywall (Agrandie & Libre)
                           Center(
                             child: Image.asset(
                               'Assets/Ecran Paywall.png',
@@ -128,9 +192,8 @@ class _PaywallScreenState extends State<PaywallScreen> {
 
                           const SizedBox(height: 14),
 
-                          // Grand Titre Héro
                           Text(
-                            'Libérez votre Plein Potentiel',
+                            AppStrings.paywallTitle(context),
                             textAlign: TextAlign.center,
                             style: AppTextStyles.headlineLg.copyWith(
                               color: Colors.white,
@@ -142,7 +205,7 @@ class _PaywallScreenState extends State<PaywallScreen> {
                           const SizedBox(height: 6),
 
                           Text(
-                            'Passez au Premium et recevez l\'accompagnement illimité du Maître Stratège.',
+                            AppStrings.paywallSubtitle(context),
                             textAlign: TextAlign.center,
                             style: AppTextStyles.bodyMd.copyWith(
                               color: Colors.white.withOpacity(0.8),
@@ -153,7 +216,6 @@ class _PaywallScreenState extends State<PaywallScreen> {
 
                           const SizedBox(height: 16),
 
-                          // Card Endowment Effect (Rappel de possession)
                           Container(
                             padding: const EdgeInsets.all(14),
                             decoration: BoxDecoration(
@@ -170,7 +232,7 @@ class _PaywallScreenState extends State<PaywallScreen> {
                                     crossAxisAlignment: CrossAxisAlignment.start,
                                     children: [
                                       Text(
-                                        'Protégez vos acquis',
+                                        AppStrings.protectProgress(context),
                                         style: AppTextStyles.title.copyWith(
                                           color: Colors.white,
                                           fontSize: 14,
@@ -178,7 +240,7 @@ class _PaywallScreenState extends State<PaywallScreen> {
                                         ),
                                       ),
                                       Text(
-                                        'Niveau ${user.level} · ${user.xpPoints} XP accumulés · Streak ${user.streakDays}j',
+                                        AppStrings.protectProgressSub(context, user.level, user.xpPoints, user.streakDays),
                                         style: AppTextStyles.bodySm.copyWith(
                                           color: AppColors.secondary,
                                           fontWeight: FontWeight.bold,
@@ -194,18 +256,16 @@ class _PaywallScreenState extends State<PaywallScreen> {
 
                           const SizedBox(height: 20),
 
-                          // Liste des Fonctionnalités Avancées
-                          const _FeatureRow(icon: Icons.auto_awesome_rounded, text: 'Reformulation SMART par IA illimitée'),
-                          const _FeatureRow(icon: Icons.picture_as_pdf_rounded, text: 'Rapport d\'analyse ADN psychologique en PDF'),
-                          const _FeatureRow(icon: Icons.shield_rounded, text: '1 Protection de Série & Bouclier par mois'),
-                          const _FeatureRow(icon: Icons.map_rounded, text: 'Quêtes & Arcs IA personnalisés (30 à 90 jours)'),
-                          const _FeatureRow(icon: Icons.bolt_rounded, text: 'Accès prioritaire aux nouveautés IA'),
+                          _FeatureRow(icon: Icons.auto_awesome_rounded, text: AppStrings.paywallFeature1(context)),
+                          _FeatureRow(icon: Icons.picture_as_pdf_rounded, text: AppStrings.paywallFeature2(context)),
+                          _FeatureRow(icon: Icons.shield_rounded, text: AppStrings.paywallFeature3(context)),
+                          _FeatureRow(icon: Icons.map_rounded, text: AppStrings.paywallFeature4(context)),
+                          _FeatureRow(icon: Icons.bolt_rounded, text: AppStrings.paywallFeature5(context)),
 
                           const SizedBox(height: 22),
 
-                          // ── Choix des Formules ──────────────────────────────
                           Text(
-                            'SÉLECTIONNEZ VOTRE FORMULE',
+                            AppStrings.chooseYourPlan(context),
                             textAlign: TextAlign.center,
                             style: AppTextStyles.labelSm.copyWith(
                               color: Colors.white.withOpacity(0.7),
@@ -216,12 +276,11 @@ class _PaywallScreenState extends State<PaywallScreen> {
 
                           const SizedBox(height: 12),
 
-                          // Formule 1 : Annuelle (Recommandée)
                           _PaywallOptionCard(
-                            title: 'Formule Annuelle',
-                            price: '59,99 € / an',
-                            priceSub: 'soit 5,00 € / mois',
-                            discountBadge: '-37% RÉDUCTION',
+                            title: AppStrings.annualPlan(context),
+                            price: AppStrings.annualPrice(context),
+                            priceSub: AppStrings.billedAnually(context),
+                            discountBadge: AppStrings.discountBadge(context),
                             isPopular: true,
                             isSelected: _selectedPlanIndex == 0,
                             onTap: () => setState(() => _selectedPlanIndex = 0),
@@ -229,11 +288,10 @@ class _PaywallScreenState extends State<PaywallScreen> {
 
                           const SizedBox(height: 10),
 
-                          // Formule 2 : Mensuelle
                           _PaywallOptionCard(
-                            title: 'Formule Mensuelle',
-                            price: '7,99 € / mois',
-                            priceSub: 'Facturé chaque mois',
+                            title: AppStrings.monthlyPlan(context),
+                            price: AppStrings.monthlyPrice(context),
+                            priceSub: AppStrings.billedMonthly(context),
                             isSelected: _selectedPlanIndex == 1,
                             onTap: () => setState(() => _selectedPlanIndex = 1),
                           ),
@@ -243,7 +301,6 @@ class _PaywallScreenState extends State<PaywallScreen> {
                       ),
                     ),
 
-                    // ── Zone d'Action Sticky en bas (Sans RenderFlex Overflow) ──
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
                       decoration: BoxDecoration(
@@ -260,7 +317,7 @@ class _PaywallScreenState extends State<PaywallScreen> {
                               const SizedBox(width: 6),
                               Flexible(
                                 child: Text(
-                                  '7 jours gratuits • Annulable à tout moment',
+                                  AppStrings.freeTrialBanner(context),
                                   overflow: TextOverflow.ellipsis,
                                   style: AppTextStyles.bodySm.copyWith(
                                     color: Colors.white,
@@ -284,23 +341,26 @@ class _PaywallScreenState extends State<PaywallScreen> {
                                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                                 elevation: 0,
                               ),
-                              onPressed: () {
-                                context.pop();
-                                AppToast.showXp(
-                                  context,
-                                  _selectedPlanIndex == 0
-                                      ? '7 jours gratuits activés sur l\'offre Annuelle ! 💎'
-                                      : '7 jours gratuits activés sur l\'offre Mensuelle ! 💎',
-                                  title: 'Abonnement Actif 💎',
-                                );
-                              },
-                              child: Text(
-                                _selectedPlanIndex == 0
-                                    ? 'Activer mes 7 jours gratuits (59,99€/an)'
-                                    : 'Activer mes 7 jours gratuits (7,99€/mois)',
-                                textAlign: TextAlign.center,
-                                style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
-                              ),
+                              onPressed: _isProcessing ? null : () => _handlePurchase(user.id),
+                              child: _isProcessing
+                                  ? const SizedBox(
+                                      width: 22,
+                                      height: 22,
+                                      child: CircularProgressIndicator(
+                                        color: Colors.black,
+                                        strokeWidth: 2,
+                                      ),
+                                    )
+                                  : Text(
+                                      AppStrings.activateFreeTrial(
+                                        context,
+                                        _selectedPlanIndex == 0
+                                            ? AppStrings.annualPriceShort(context)
+                                            : AppStrings.monthlyPriceShort(context),
+                                      ),
+                                      textAlign: TextAlign.center,
+                                      style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
+                                    ),
                             ),
                           ),
 
@@ -311,13 +371,13 @@ class _PaywallScreenState extends State<PaywallScreen> {
                             spacing: 12,
                             children: [
                               TextButton(
-                                onPressed: () {},
+                                onPressed: _isProcessing ? null : () => _handleRestore(user.id),
                                 style: TextButton.styleFrom(
                                   padding: EdgeInsets.zero,
                                   minimumSize: Size.zero,
                                   tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                                 ),
-                                child: Text('Restaurer mes achats', style: TextStyle(color: Colors.white.withOpacity(0.6), fontSize: 11)),
+                                child: Text(AppStrings.restorePurchases(context), style: TextStyle(color: Colors.white.withOpacity(0.6), fontSize: 11)),
                               ),
                               TextButton(
                                 onPressed: () => context.push('/privacy-policy'),
@@ -326,7 +386,7 @@ class _PaywallScreenState extends State<PaywallScreen> {
                                   minimumSize: Size.zero,
                                   tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                                 ),
-                                child: Text('Conditions & Confidentialité', style: TextStyle(color: Colors.white.withOpacity(0.6), fontSize: 11)),
+                                child: Text(AppStrings.termsPrivacy(context), style: TextStyle(color: Colors.white.withOpacity(0.6), fontSize: 11)),
                               ),
                             ],
                           ),
@@ -417,7 +477,6 @@ class _PaywallOptionCard extends StatelessWidget {
         ),
         child: Row(
           children: [
-            // Radio Circle
             Container(
               width: 20,
               height: 20,

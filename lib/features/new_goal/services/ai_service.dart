@@ -2,32 +2,64 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import '../../../core/config/app_config.dart';
+import '../../../core/services/auth_client_service.dart';
+import '../../../core/services/storage_service.dart';
 import '../models/chat_message.dart';
 
 class AiService {
   final List<Map<String, String>> _conversationHistory = [];
+  final StorageService? _storageService;
+
+  AiService({StorageService? storageService}) : _storageService = storageService;
+
+  Future<http.Response?> _authenticatedPost(
+    String path,
+    Map<String, dynamic> payload, {
+    Duration timeout = const Duration(seconds: 8),
+  }) async {
+    final storage = _storageService ?? await StorageService.init();
+    final token = storage.getAuthToken();
+    if (token == null || token.isEmpty) {
+      // Mode invité : utilise directement le fallback local
+      return null;
+    }
+
+    Future<http.Response> send(String bearer) => http.post(
+          Uri.parse('${AppConfig.apiBaseUrl}$path'),
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': 'Bearer $bearer',
+          },
+          body: jsonEncode(payload),
+        ).timeout(timeout);
+
+    var response = await send(token);
+    if (response.statusCode == 401) {
+      final newToken = await AuthClientService.refreshSession(storage);
+      if (newToken != null) {
+        response = await send(newToken);
+      }
+    }
+    return response;
+  }
 
   // ── 0. Obtenir le message d'accueil dynamique du mentor ───────────────
   Future<String> getInitialGreeting({String language = 'fr'}) async {
     try {
-      final response = await http.post(
-        Uri.parse('${AppConfig.apiBaseUrl}/ai/mentor-question'),
-        headers: {'Content-Type': 'application/json'},
-        body: jsonEncode({
-          'userMessage': language == 'en'
-              ? 'Greetings master. I am ready to begin my learning.'
-              : 'Salutations maître. Je me tiens prêt à débuter mon apprentissage.',
-          'messages': [],
-          'language': language,
-        }),
-      ).timeout(const Duration(seconds: 8));
+      final response = await _authenticatedPost('/ai/mentor-question', {
+        'userMessage': language == 'en'
+            ? 'Greetings master. I am ready to begin my learning.'
+            : 'Salutations maître. Je me tiens prêt à débuter mon apprentissage.',
+        'messages': [],
+        'language': language,
+      });
 
-      if (response.statusCode == 200) {
+      if (response != null && response.statusCode == 200) {
         final data = jsonDecode(response.body) as Map<String, dynamic>;
         return data['question'] as String? ?? (language == 'en' ? 'Greetings student. What is your vision?' : 'Salutations élève. Quelle est ta vision ?');
       }
     } catch (e) {
-      debugPrint('Fallback local initial greeting: $e');
+      if (kDebugMode) debugPrint('Fallback local initial greeting: $e');
     }
 
     return language == 'en'
@@ -43,16 +75,12 @@ class AiService {
     });
 
     try {
-      final response = await http.post(
-        Uri.parse('${AppConfig.apiBaseUrl}/ai/mentor-question'),
-        headers: {'Content-Type': 'application/json'},
-        body: jsonEncode({
-          'messages': _conversationHistory,
-          'language': language,
-        }),
-      ).timeout(const Duration(seconds: 8));
+      final response = await _authenticatedPost('/ai/mentor-question', {
+        'messages': _conversationHistory,
+        'language': language,
+      });
 
-      if (response.statusCode == 200) {
+      if (response != null && response.statusCode == 200) {
         final data = jsonDecode(response.body) as Map<String, dynamic>;
         final question = data['question'] as String?;
         if (question != null) {
@@ -61,7 +89,7 @@ class AiService {
         }
       }
     } catch (e) {
-      debugPrint('Fallback local getNextQuestion: $e');
+      if (kDebugMode) debugPrint('Fallback local getNextQuestion: $e');
     }
 
     return language == 'en'
@@ -74,17 +102,17 @@ class AiService {
     final bool isEn = language == 'en';
 
     try {
-      final response = await http.post(
-        Uri.parse('${AppConfig.apiBaseUrl}/ai/reformulate-smart'),
-        headers: {'Content-Type': 'application/json'},
-        body: jsonEncode({
+      final response = await _authenticatedPost(
+        '/ai/reformulate-smart',
+        {
           'messages': _conversationHistory,
           'rawGoal': rawGoal,
           'language': language,
-        }),
-      ).timeout(const Duration(seconds: 15));
+        },
+        timeout: const Duration(seconds: 15),
+      );
 
-      if (response.statusCode == 200) {
+      if (response != null && response.statusCode == 200) {
         final data = jsonDecode(response.body) as Map<String, dynamic>;
         final smartJson = data['smartResult'] as Map<String, dynamic>?;
         if (smartJson != null) {
@@ -92,7 +120,7 @@ class AiService {
         }
       }
     } catch (e) {
-      debugPrint('Fallback local reformulateSMART: $e');
+      if (kDebugMode) debugPrint('Fallback local reformulateSMART: $e');
     }
 
     // Fallback local avec au moins 8 jalons bilingues
@@ -132,29 +160,25 @@ class AiService {
   Future<String> getMilestoneTip(String goalTitle, String stepTitle, String stepDescription, {String language = 'fr'}) async {
     final bool isEn = language == 'en';
     try {
-      final response = await http.post(
-        Uri.parse('${AppConfig.apiBaseUrl}/ai/mentor-question'),
-        headers: {'Content-Type': 'application/json'},
-        body: jsonEncode({
-          'messages': [
-            {
-              'role': 'user',
-              'content': isEn
-                  ? 'My main goal is: "$goalTitle". I am stuck on step "$stepTitle" (description: "$stepDescription"). Give me a concrete tactical tip to complete this step.'
-                  : 'Mon objectif principal est : "$goalTitle". Je bloque sur l\'étape "$stepTitle" (description : "$stepDescription"). Donne-moi une astuce tactique et concrète pour m\'aider à valider cette étape.',
-            }
-          ],
-          'language': language,
-        }),
-      ).timeout(const Duration(seconds: 8));
+      final response = await _authenticatedPost('/ai/mentor-question', {
+        'messages': [
+          {
+            'role': 'user',
+            'content': isEn
+                ? 'My main goal is: "$goalTitle". I am stuck on step "$stepTitle" (description: "$stepDescription"). Give me a concrete tactical tip to complete this step.'
+                : 'Mon objectif principal est : "$goalTitle". Je bloque sur l\'étape "$stepTitle" (description : "$stepDescription"). Donne-moi une astuce tactique et concrète pour m\'aider à valider cette étape.',
+          }
+        ],
+        'language': language,
+      });
 
-      if (response.statusCode == 200) {
+      if (response != null && response.statusCode == 200) {
         final data = jsonDecode(response.body) as Map<String, dynamic>;
         final tip = data['question'] as String?;
         if (tip != null) return tip;
       }
     } catch (e) {
-      debugPrint('Fallback local getMilestoneTip: $e');
+      if (kDebugMode) debugPrint('Fallback local getMilestoneTip: $e');
     }
 
     return isEn

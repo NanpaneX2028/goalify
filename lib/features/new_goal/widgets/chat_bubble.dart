@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/localization/app_strings.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text_styles.dart';
 
@@ -42,7 +43,7 @@ class MentorBubble extends StatelessWidget {
                 Padding(
                   padding: const EdgeInsets.only(left: 4, bottom: 4),
                   child: Text(
-                    'MAÎTRE STRATÈGE',
+                    AppStrings.masterStrategist(context),
                     style: AppTextStyles.labelSm.copyWith(
                       color: context.subtitleColor,
                       fontSize: 9,

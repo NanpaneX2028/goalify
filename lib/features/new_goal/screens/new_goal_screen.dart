@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
+import '../../../core/localization/app_strings.dart';
 import '../../../core/localization/locale_provider.dart';
 import '../../../core/state/goal_provider.dart';
 import '../../../core/theme/app_colors.dart';
@@ -141,7 +142,7 @@ class _NewGoalScreenState extends State<NewGoalScreen> {
     } catch (e) {
       if (mounted) {
         setState(() => _isLoading = false);
-        AppToast.showError(context, 'Erreur lors de la génération. Réessayez.');
+        AppToast.showError(context, AppStrings.smartGenerationErrorToast(context));
       }
     }
   }
@@ -152,7 +153,7 @@ class _NewGoalScreenState extends State<NewGoalScreen> {
     await goalProvider.setGoalFromSmartResult(_smartResult!);
 
     if (mounted) {
-      AppToast.showXp(context, 'Objectif SMART & Roadmap enregistrés avec succès ! 🎯');
+      AppToast.showXp(context, AppStrings.smartSavedToast(context));
       context.go('/dashboard');
     }
   }
@@ -194,7 +195,7 @@ class _NewGoalScreenState extends State<NewGoalScreen> {
           onPressed: () => context.go('/dashboard'),
         ),
         title: Text(
-          'Mentor & Stratégie',
+          AppStrings.mentorStrategy(context),
           style: AppTextStyles.title.copyWith(color: context.textColor),
         ),
         centerTitle: true,
@@ -243,7 +244,7 @@ class _NewGoalScreenState extends State<NewGoalScreen> {
           ),
           const SizedBox(width: 8),
           Text(
-            'DIALOGUE INITIATIQUE',
+            AppStrings.initiaticDialogue(context),
             style: AppTextStyles.labelSm.copyWith(
               color: context.textColor,
               fontSize: 10,
@@ -258,7 +259,7 @@ class _NewGoalScreenState extends State<NewGoalScreen> {
               borderRadius: BorderRadius.circular(6),
             ),
             child: Text(
-              'Maître & Élève',
+              AppStrings.masterAndStudent(context),
               style: AppTextStyles.labelSm.copyWith(
                 color: context.subtitleColor,
                 fontSize: 10,
@@ -286,7 +287,7 @@ class _NewGoalScreenState extends State<NewGoalScreen> {
             borderRadius: BorderRadius.circular(20),
           ),
           child: Text(
-            'MAÎTRE STRATÈGE',
+            AppStrings.masterStrategist(context),
             style: AppTextStyles.labelSm.copyWith(
               color: Colors.white,
               letterSpacing: 1.0,
@@ -295,7 +296,7 @@ class _NewGoalScreenState extends State<NewGoalScreen> {
         ),
         const SizedBox(height: 10),
         Text(
-          'Ton Mentor Exécutif',
+          AppStrings.executiveMentor(context),
           style: AppTextStyles.headlineSm.copyWith(
             color: context.textColor,
             fontWeight: FontWeight.w700,
@@ -304,7 +305,7 @@ class _NewGoalScreenState extends State<NewGoalScreen> {
         ),
         const SizedBox(height: 4),
         Text(
-          'Façonnons ensemble une ambition inébranlable.',
+          AppStrings.mentorHeaderSubtitle(context),
           style: AppTextStyles.bodyMd.copyWith(
             color: context.subtitleColor,
           ),
@@ -348,9 +349,13 @@ class _NewGoalScreenState extends State<NewGoalScreen> {
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
                   minimumSize: const Size(double.infinity, 36),
                 ),
-                onPressed: () => _generateSmartGoal('Synthèse demandée par l\'élève'),
+                onPressed: () => _generateSmartGoal(
+                  AppStrings.isEnRead(context)
+                      ? 'Summary requested by the student'
+                      : 'Synthèse demandée par l\'élève',
+                ),
                 icon: const Icon(Icons.auto_awesome, size: 16),
-                label: const Text('Prêt ? Générer la vision SMART & la Roadmap 🎯', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
+                label: Text(AppStrings.generateSmartVision(context), style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
               ),
             ),
           Row(
@@ -366,8 +371,8 @@ class _NewGoalScreenState extends State<NewGoalScreen> {
                   ),
                   decoration: InputDecoration(
                     hintText: _showSmartResult
-                        ? 'Objectif généré ✓'
-                        : 'Réponds à ton mentor...',
+                        ? AppStrings.goalGeneratedHint(context)
+                        : AppStrings.typeAnswer(context),
                     hintStyle: AppTextStyles.bodyMd.copyWith(
                       color: context.subtitleColor,
                     ),

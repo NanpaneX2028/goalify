@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
+import '../../../core/localization/app_strings.dart';
+import '../../../core/localization/locale_provider.dart';
 import '../../../core/state/goal_provider.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text_styles.dart';
-import '../../../core/widgets/app_toast.dart';
 import '../../../core/theme/theme_provider.dart';
-import '../../../core/localization/locale_provider.dart';
+import '../../../core/widgets/app_toast.dart';
 import '../../dashboard/models/dashboard_models.dart';
 
 class SettingsScreen extends StatelessWidget {
@@ -19,21 +20,21 @@ class SettingsScreen extends StatelessWidget {
         final user = goalProvider.user;
 
         return Scaffold(
-          backgroundColor: AppColors.background,
+          backgroundColor: context.bgColor,
           appBar: AppBar(
-            backgroundColor: AppColors.surface,
+            backgroundColor: context.cardColor,
             elevation: 0,
             bottom: PreferredSize(
               preferredSize: const Size.fromHeight(1),
-              child: Container(height: 1, color: AppColors.outline),
+              child: Container(height: 1, color: context.borderColor),
             ),
             leading: IconButton(
-              icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 18, color: AppColors.onBackground),
+              icon: Icon(Icons.arrow_back_ios_new_rounded, size: 18, color: context.textColor),
               onPressed: () => context.go('/dashboard'),
             ),
             title: Text(
-              'Réglages',
-              style: AppTextStyles.title.copyWith(color: AppColors.onBackground),
+              AppStrings.settingsTitle(context),
+              style: AppTextStyles.title.copyWith(color: context.textColor),
             ),
             centerTitle: true,
           ),
@@ -41,15 +42,15 @@ class SettingsScreen extends StatelessWidget {
             padding: const EdgeInsets.all(20),
             children: [
               // ── En-tête Profil Utilisateur ───────────────────────────
-              _buildProfileHeader(user),
+              _buildProfileHeader(context, user),
 
               const SizedBox(height: 24),
 
               // ── Section 1 : Abonnements ──────────────────────────────
               Text(
-                'ABONNEMENTS & OFFRES',
+                AppStrings.subscriptionsOffers(context),
                 style: AppTextStyles.labelSm.copyWith(
-                  color: AppColors.onSurfaceVariant,
+                  color: context.subtitleColor,
                   letterSpacing: 1.2,
                   fontWeight: FontWeight.bold,
                 ),
@@ -58,24 +59,24 @@ class SettingsScreen extends StatelessWidget {
               _SettingsTile(
                 icon: Icons.diamond_rounded,
                 iconColor: const Color(0xFFD97706),
-                title: 'Plans & Abonnements Premium',
-                subtitle: 'Découvrez nos offres, 7j gratuits & protégez votre progression',
+                title: AppStrings.premiumPlans(context),
+                subtitle: AppStrings.premiumPlansSub(context),
                 onTap: () => context.push('/paywall'),
               ),
               const SizedBox(height: 8),
               _SettingsTile(
                 icon: Icons.cancel_outlined,
                 iconColor: AppColors.error,
-                title: 'Résiliation de l\'abonnement',
-                subtitle: 'Gérer ou annuler votre abonnement actif',
+                title: AppStrings.cancelSub(context),
+                subtitle: AppStrings.cancelSubTitle(context),
                 onTap: () => _showCancelSubscriptionDialog(context),
               ),
               const SizedBox(height: 8),
               _SettingsTile(
                 icon: Icons.privacy_tip_rounded,
                 iconColor: const Color(0xFF10B981),
-                title: 'Politique de Confidentialité',
-                subtitle: 'Protection des données, RGPD & droits',
+                title: AppStrings.privacyPolicy(context),
+                subtitle: AppStrings.privacyPolicySub(context),
                 onTap: () => context.push('/privacy-policy'),
               ),
 
@@ -83,9 +84,9 @@ class SettingsScreen extends StatelessWidget {
 
               // ── Section 2 : Mode d'Affichage & Système ───────────────
               Text(
-                'APPARENCE & THÈME',
+                AppStrings.appearanceTheme(context),
                 style: AppTextStyles.labelSm.copyWith(
-                  color: AppColors.onSurfaceVariant,
+                  color: context.subtitleColor,
                   letterSpacing: 1.2,
                   fontWeight: FontWeight.bold,
                 ),
@@ -96,9 +97,9 @@ class SettingsScreen extends StatelessWidget {
                   return Container(
                     padding: const EdgeInsets.all(16),
                     decoration: BoxDecoration(
-                      color: AppColors.surface,
+                      color: context.cardColor,
                       borderRadius: BorderRadius.circular(16),
-                      border: Border.all(color: AppColors.outline),
+                      border: Border.all(color: context.borderColor),
                       boxShadow: [
                         BoxShadow(
                           color: Colors.black.withOpacity(0.03),
@@ -112,11 +113,11 @@ class SettingsScreen extends StatelessWidget {
                       children: [
                         Row(
                           children: [
-                            const Icon(Icons.brightness_6_rounded, color: AppColors.primary, size: 20),
+                            Icon(Icons.brightness_6_rounded, color: context.textColor, size: 20),
                             const SizedBox(width: 10),
                             Text(
-                              'Mode d\'affichage',
-                              style: AppTextStyles.title.copyWith(fontSize: 14, fontWeight: FontWeight.bold),
+                              AppStrings.displayMode(context),
+                              style: AppTextStyles.title.copyWith(fontSize: 14, fontWeight: FontWeight.bold, color: context.textColor),
                             ),
                           ],
                         ),
@@ -124,21 +125,21 @@ class SettingsScreen extends StatelessWidget {
                         SizedBox(
                           width: double.infinity,
                           child: SegmentedButton<ThemeMode>(
-                            segments: const [
+                            segments: [
                               ButtonSegment(
                                 value: ThemeMode.system,
-                                label: Text('Système'),
-                                icon: Icon(Icons.phone_android_rounded, size: 15),
+                                label: Text(AppStrings.systemMode(context)),
+                                icon: const Icon(Icons.phone_android_rounded, size: 15),
                               ),
                               ButtonSegment(
                                 value: ThemeMode.light,
-                                label: Text('Clair'),
-                                icon: Icon(Icons.light_mode_rounded, size: 15),
+                                label: Text(AppStrings.lightMode(context)),
+                                icon: const Icon(Icons.light_mode_rounded, size: 15),
                               ),
                               ButtonSegment(
                                 value: ThemeMode.dark,
-                                label: Text('Sombre'),
-                                icon: Icon(Icons.dark_mode_rounded, size: 15),
+                                label: Text(AppStrings.darkMode(context)),
+                                icon: const Icon(Icons.dark_mode_rounded, size: 15),
                               ),
                             ],
                             selected: {themeProvider.themeMode},
@@ -177,11 +178,11 @@ class SettingsScreen extends StatelessWidget {
                       children: [
                         Row(
                           children: [
-                            const Icon(Icons.language_rounded, color: AppColors.primary, size: 20),
+                            Icon(Icons.language_rounded, color: context.textColor, size: 20),
                             const SizedBox(width: 10),
                             Text(
-                              'Langue de l\'application & Mentor',
-                              style: AppTextStyles.title.copyWith(fontSize: 14, fontWeight: FontWeight.bold),
+                              AppStrings.languageRegion(context),
+                              style: AppTextStyles.title.copyWith(fontSize: 14, fontWeight: FontWeight.bold, color: context.textColor),
                             ),
                           ],
                         ),
@@ -189,30 +190,33 @@ class SettingsScreen extends StatelessWidget {
                         SizedBox(
                           width: double.infinity,
                           child: SegmentedButton<String>(
-                            segments: const [
+                            segments: [
                               ButtonSegment(
                                 value: 'system',
-                                label: Text('Système'),
-                                icon: Icon(Icons.phone_android_rounded, size: 15),
+                                label: Text(AppStrings.systemMode(context)),
+                                icon: const Icon(Icons.phone_android_rounded, size: 15),
                               ),
-                              ButtonSegment(
+                              const ButtonSegment(
                                 value: 'fr',
                                 label: Text('Français'),
                                 icon: Text('🇫🇷', style: TextStyle(fontSize: 14)),
                               ),
-                              ButtonSegment(
+                              const ButtonSegment(
                                 value: 'en',
                                 label: Text('English'),
                                 icon: Text('🇬🇧', style: TextStyle(fontSize: 14)),
                               ),
                             ],
                             selected: {localeProvider.languageCode},
-                            onSelectionChanged: (newSelection) {
-                              localeProvider.setLanguageCode(newSelection.first);
-                              AppToast.showSuccess(
-                                context,
-                                newSelection.first == 'en' ? 'Language switched to English!' : 'Langue modifiée en Français !',
-                              );
+                            onSelectionChanged: (newSelection) async {
+                              final selected = newSelection.first;
+                              await localeProvider.setLanguageCode(selected);
+                              if (context.mounted) {
+                                AppToast.showSuccess(
+                                  context,
+                                  AppStrings.languageChangedToast(context, selected),
+                                );
+                              }
                             },
                           ),
                         ),
@@ -226,9 +230,9 @@ class SettingsScreen extends StatelessWidget {
 
               // ── Section 3 : Compte & Sécurité ────────────────────────
               Text(
-                'COMPTE & ACCÈS',
+                AppStrings.accountAccess(context),
                 style: AppTextStyles.labelSm.copyWith(
-                  color: AppColors.onSurfaceVariant,
+                  color: context.subtitleColor,
                   letterSpacing: 1.2,
                   fontWeight: FontWeight.bold,
                 ),
@@ -237,8 +241,8 @@ class SettingsScreen extends StatelessWidget {
               _SettingsTile(
                 icon: Icons.switch_account_rounded,
                 iconColor: AppColors.accentPurple,
-                title: 'Changer de compte',
-                subtitle: 'Se connecter avec un autre profil',
+                title: AppStrings.switchAccount(context),
+                subtitle: AppStrings.switchAccountSub(context),
                 onTap: () async {
                   await goalProvider.logout();
                   if (context.mounted) context.go('/login');
@@ -248,8 +252,8 @@ class SettingsScreen extends StatelessWidget {
               _SettingsTile(
                 icon: Icons.logout_rounded,
                 iconColor: AppColors.error,
-                title: 'Déconnexion',
-                subtitle: 'Se déconnecter de Goalify',
+                title: AppStrings.logout(context),
+                subtitle: AppStrings.logoutSub(context),
                 isDestructive: true,
                 onTap: () => _showLogoutDialog(context, goalProvider),
               ),
@@ -259,9 +263,9 @@ class SettingsScreen extends StatelessWidget {
               // Version info
               Center(
                 child: Text(
-                  'Goalify v1.0.0 • Mode Sanctuaire',
+                  AppStrings.versionFooter(context),
                   style: AppTextStyles.bodySm.copyWith(
-                    color: AppColors.onSurfaceVariant.withOpacity(0.6),
+                    color: context.subtitleColor,
                     fontSize: 11,
                   ),
                 ),
@@ -274,7 +278,7 @@ class SettingsScreen extends StatelessWidget {
   }
 
   // ── Header Profil ───────────────────────────────────────────────────
-  Widget _buildProfileHeader(UserProfile user) {
+  Widget _buildProfileHeader(BuildContext context, UserProfile user) {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
@@ -328,7 +332,7 @@ class SettingsScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  'Élève Goalify • Niveau ${user.level}',
+                  AppStrings.studentLevelRole(context, user.level),
                   style: AppTextStyles.bodySm.copyWith(
                     color: AppColors.onSurfaceVariant,
                     fontSize: 12,
@@ -347,21 +351,19 @@ class SettingsScreen extends StatelessWidget {
       context: context,
       builder: (ctx) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: const Text('Résiliation de l\'abonnement'),
-        content: const Text(
-          'Votre abonnement restera actif jusqu\'à la fin de la période de facturation en cours. Souhaitez-vous confirmer la résiliation ?',
-        ),
+        title: Text(AppStrings.cancelSub(ctx)),
+        content: Text(AppStrings.cancelSubContent(ctx)),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('Conserver l\'abonnement'),
+            child: Text(AppStrings.keepSub(ctx)),
           ),
           TextButton(
             onPressed: () {
               Navigator.pop(ctx);
-              AppToast.showInfo(context, 'Demande de résiliation enregistrée.');
+              AppToast.showInfo(context, AppStrings.cancelSubSuccessToast(context));
             },
-            child: const Text('Confirmer la résiliation', style: TextStyle(color: Colors.red)),
+            child: Text(AppStrings.confirmCancelSub(ctx), style: const TextStyle(color: Colors.red)),
           ),
         ],
       ),
@@ -373,12 +375,12 @@ class SettingsScreen extends StatelessWidget {
       context: context,
       builder: (ctx) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: const Text('Se déconnecter ?'),
-        content: const Text('Voulez-vous vraiment vous déconnecter de Goalify ?'),
+        title: Text(AppStrings.logoutDialogTitle(ctx)),
+        content: Text(AppStrings.logoutDialogContent(ctx)),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('Annuler'),
+            child: Text(AppStrings.cancel(ctx)),
           ),
           TextButton(
             onPressed: () async {
@@ -388,7 +390,7 @@ class SettingsScreen extends StatelessWidget {
                 context.go('/login');
               }
             },
-            child: const Text('Déconnexion', style: TextStyle(color: Colors.red, fontWeight: FontWeight.bold)),
+            child: Text(AppStrings.logout(ctx), style: const TextStyle(color: Colors.red, fontWeight: FontWeight.bold)),
           ),
         ],
       ),
@@ -417,9 +419,9 @@ class _SettingsTile extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: context.cardColor,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.outline),
+        border: Border.all(color: context.borderColor),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withOpacity(0.03),
@@ -443,16 +445,16 @@ class _SettingsTile extends StatelessWidget {
         title: Text(
           title,
           style: AppTextStyles.title.copyWith(
-            color: isDestructive ? AppColors.error : AppColors.onBackground,
+            color: isDestructive ? AppColors.error : context.textColor,
             fontSize: 14,
             fontWeight: FontWeight.bold,
           ),
         ),
         subtitle: Text(
           subtitle,
-          style: AppTextStyles.bodySm.copyWith(color: AppColors.onSurfaceVariant, fontSize: 11),
+          style: AppTextStyles.bodySm.copyWith(color: context.subtitleColor, fontSize: 11),
         ),
-        trailing: const Icon(Icons.arrow_forward_ios_rounded, size: 14, color: AppColors.onSurfaceVariant),
+        trailing: Icon(Icons.arrow_forward_ios_rounded, size: 14, color: context.subtitleColor),
       ),
     );
   }

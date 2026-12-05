@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/localization/app_strings.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../models/dashboard_models.dart';
@@ -40,7 +41,7 @@ class JourneyMap extends StatelessWidget {
                 Icon(Icons.route_rounded, color: context.isDarkMode ? AppColors.secondary : AppColors.primary, size: 20),
                 const SizedBox(width: 8),
                 Text(
-                  'PARCOURS DE L\'AMBITION',
+                  AppStrings.ambitionPath(context),
                   style: AppTextStyles.labelSm.copyWith(
                     color: context.isDarkMode ? AppColors.secondary : AppColors.primary,
                     letterSpacing: 1.5,
@@ -323,7 +324,7 @@ class _StepCardLabel extends StatelessWidget {
                     borderRadius: BorderRadius.circular(6),
                   ),
                   child: Text(
-                    'Étape $stepIndex',
+                    AppStrings.stepNumber(context, stepIndex),
                     style: AppTextStyles.labelSm.copyWith(
                       color: labelColor,
                       fontSize: 9,

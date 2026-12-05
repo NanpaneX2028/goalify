@@ -253,6 +253,19 @@ class MockData {
     adnProfileDescription: 'Tu excelles sur les défis courts et intenses. Ton pic d\'efficacité est atteint le matin.',
   );
 
+  static const UserProfile userEn = UserProfile(
+    id: 'mock_user_1',
+    name: 'Alex Rivers',
+    level: 12,
+    streakDays: 7,
+    bestStreakDays: 14,
+    xpPoints: 450,
+    adnProfileTitle: 'The Ambitious Sprinter',
+    adnProfileDescription: 'You excel at short, intense challenges. Your peak efficiency is reached in the morning.',
+  );
+
+  static UserProfile userFor(bool isEn) => isEn ? userEn : user;
+
   static const MainGoal mainGoal = MainGoal(
     id: '1',
     title: 'Développer une Application Flutter & Node.js',
@@ -263,6 +276,19 @@ class MockData {
     stepsTotal: 5,
     xpReward: 260,
   );
+
+  static const MainGoal mainGoalEn = MainGoal(
+    id: '1',
+    title: 'Build a Flutter & Node.js App',
+    subtitle: 'Level 3 - 5 steps remaining',
+    status: 'en_cours',
+    progress: 0.40,
+    stepsCompleted: 2,
+    stepsTotal: 5,
+    xpReward: 260,
+  );
+
+  static MainGoal mainGoalFor(bool isEn) => isEn ? mainGoalEn : mainGoal;
 
   static const List<JourneyStep> journeySteps = [
     JourneyStep(
@@ -307,9 +333,63 @@ class MockData {
     ),
   ];
 
+  static const List<JourneyStep> journeyStepsEn = [
+    JourneyStep(
+      id: '1',
+      title: 'Design the Mobile UI',
+      description: 'Design the Dashboard UI using Material 3.',
+      label: 'COMPLETED',
+      status: JourneyStepStatus.completed,
+      isLeft: false,
+    ),
+    JourneyStep(
+      id: '2',
+      title: 'Configure Ollama & Express Backend',
+      description: 'Connect the Node.js server to Ollama for SMART goal crafting.',
+      label: 'CURRENT STEP',
+      status: JourneyStepStatus.current,
+      isLeft: true,
+    ),
+    JourneyStep(
+      id: '3',
+      title: 'Implement Dark Mode & In-App Purchases',
+      description: 'Integrate RevenueCat for subscription management.',
+      label: 'UPCOMING',
+      status: JourneyStepStatus.locked,
+      isLeft: false,
+    ),
+    JourneyStep(
+      id: '4',
+      title: 'Mid-Journey Reward',
+      description: 'Unlock a Master Strategist badge.',
+      label: 'REWARD',
+      status: JourneyStepStatus.reward,
+      isLeft: true,
+    ),
+    JourneyStep(
+      id: '5',
+      title: 'Cloud & Store Launch',
+      description: 'Deploy the backend to Railway and publish the APK on Google Play.',
+      label: 'FINAL GOAL',
+      status: JourneyStepStatus.final_goal,
+      isLeft: false,
+    ),
+  ];
+
+  static List<JourneyStep> journeyStepsFor(bool isEn) =>
+      isEn ? journeyStepsEn : journeySteps;
+
   static const DailyChallenge dailyChallenge = DailyChallenge(
     id: 'dc1',
     title: 'Valider 1 jalon de votre feuille de route',
+    timeRemaining: '4h 12m',
+    xpReward: 50,
+    hasStreakProtection: true,
+  );
+
+  static const DailyChallenge dailyChallengeEn = DailyChallenge(
+    id: 'dc1',
+    title: 'Complete 1 milestone on your roadmap',
     timeRemaining: '4h 12m',
     xpReward: 50,
     hasStreakProtection: true,

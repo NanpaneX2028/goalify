@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import '../../../core/localization/app_strings.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text_styles.dart';
 
@@ -13,27 +14,7 @@ class OnboardingScreen extends StatefulWidget {
 class _OnboardingScreenState extends State<OnboardingScreen> {
   final PageController _pageController = PageController();
   int _currentPage = 0;
-
-  final List<OnboardingData> _slides = const [
-    OnboardingData(
-      icon: 'Assets/onboarding et splash .png',
-      isAssetImage: true,
-      title: 'Objectifs SMART par l\'IA',
-      description: 'Exprimez vos ambitions en langage naturel. Notre mentor IA les façonne en objectifs SMART précis et personnalisés.',
-    ),
-    OnboardingData(
-      icon: '🔥',
-      isAssetImage: false,
-      title: 'XP & Système de Streaks',
-      description: 'Chaque action validée vous apporte des XP. Accumulez des séries de jours consécutifs et débloquez des badges uniques.',
-    ),
-    OnboardingData(
-      icon: '🗡️',
-      isAssetImage: false,
-      title: 'Discipline & Conseils de Maître',
-      description: 'Recevez les conseils d\'un mentor exigeant et bienveillant pour surmonter chaque obstacle de votre roadmap.',
-    ),
-  ];
+  static const int _slideCount = 3;
 
   @override
   void dispose() {
@@ -42,7 +23,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   }
 
   void _nextPage() {
-    if (_currentPage < _slides.length - 1) {
+    if (_currentPage < _slideCount - 1) {
       _pageController.nextPage(
         duration: const Duration(milliseconds: 300),
         curve: Curves.easeInOut,
@@ -54,6 +35,27 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final slides = [
+      OnboardingData(
+        icon: 'Assets/onboarding et splash .png',
+        isAssetImage: true,
+        title: AppStrings.onboardingTitle1(context),
+        description: AppStrings.onboardingDesc1(context),
+      ),
+      OnboardingData(
+        icon: '🔥',
+        isAssetImage: false,
+        title: AppStrings.onboardingTitle2(context),
+        description: AppStrings.onboardingDesc2(context),
+      ),
+      OnboardingData(
+        icon: '🗡️',
+        isAssetImage: false,
+        title: AppStrings.onboardingTitle3(context),
+        description: AppStrings.onboardingDesc3(context),
+      ),
+    ];
+
     return Scaffold(
       backgroundColor: AppColors.splashBackground,
       body: SafeArea(
@@ -67,7 +69,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 child: TextButton(
                   onPressed: () => context.go('/login'),
                   child: Text(
-                    'Passer',
+                    AppStrings.skip(context),
                     style: AppTextStyles.labelMd.copyWith(color: AppColors.splashTextSecondary),
                   ),
                 ),
@@ -77,10 +79,10 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             Expanded(
               child: PageView.builder(
                 controller: _pageController,
-                itemCount: _slides.length,
+                itemCount: slides.length,
                 onPageChanged: (index) => setState(() => _currentPage = index),
                 itemBuilder: (context, index) {
-                  final slide = _slides[index];
+                  final slide = slides[index];
                   return Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 32),
                     child: Column(
@@ -138,7 +140,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: List.generate(
-                _slides.length,
+                slides.length,
                 (index) => AnimatedContainer(
                   duration: const Duration(milliseconds: 200),
                   margin: const EdgeInsets.symmetric(horizontal: 4),
@@ -169,7 +171,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   ),
                   onPressed: _nextPage,
                   child: Text(
-                    _currentPage == _slides.length - 1 ? 'Commencer' : 'Suivant',
+                    _currentPage == slides.length - 1
+                        ? AppStrings.getStarted(context)
+                        : AppStrings.next(context),
                     style: AppTextStyles.labelMd.copyWith(
                       fontWeight: FontWeight.bold,
                       fontSize: 16,

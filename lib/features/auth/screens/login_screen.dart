@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
+import '../../../core/localization/app_strings.dart';
 import '../../../core/services/auth_client_service.dart';
 import '../../../core/services/storage_service.dart';
 import '../../../core/state/goal_provider.dart';
@@ -39,16 +40,23 @@ class _LoginScreenState extends State<LoginScreen> {
       final result = await AuthClientService.login(
         _emailController.text,
         _passwordController.text,
+        isEn: AppStrings.isEnRead(context),
       );
 
       if (mounted) {
         final goalProvider = context.read<GoalProvider>();
         final storage = await StorageService.init();
-        await storage.saveAuthToken(result.token);
+        await storage.saveAuthTokens(
+          accessToken: result.token,
+          refreshToken: result.refreshToken,
+        );
         await goalProvider.onUserAuthenticated(result.user, isNewUser: false);
 
         if (mounted) {
-          AppToast.showSuccess(context, 'Bienvenue ${result.user.name} ! 🎯');
+          AppToast.showSuccess(
+            context,
+            AppStrings.welcomeUserToast(context, result.user.name),
+          );
           context.go('/dashboard');
         }
       }
@@ -63,6 +71,11 @@ class _LoginScreenState extends State<LoginScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final enterEmailMsg = AppStrings.enterEmailError(context);
+    final invalidEmailMsg = AppStrings.invalidEmailError(context);
+    final enterPasswordMsg = AppStrings.enterPasswordError(context);
+    final minPasswordMsg = AppStrings.minPasswordError(context);
+
     return Scaffold(
       backgroundColor: context.bgColor,
       body: SafeArea(
@@ -96,7 +109,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   const SizedBox(height: 20),
 
                   Text(
-                    'Connexion à Goalify',
+                    AppStrings.loginTitle(context),
                     style: AppTextStyles.headlineLg.copyWith(
                       color: context.textColor,
                       fontWeight: FontWeight.bold,
@@ -107,7 +120,8 @@ class _LoginScreenState extends State<LoginScreen> {
                   const SizedBox(height: 6),
 
                   Text(
-                    'Accédez à vos objectifs et retrouvez votre mentor.',
+                    AppStrings.loginSubtitle(context),
+                    textAlign: TextAlign.center,
                     style: AppTextStyles.bodyMd.copyWith(
                       color: context.subtitleColor,
                     ),
@@ -121,14 +135,14 @@ class _LoginScreenState extends State<LoginScreen> {
                     keyboardType: TextInputType.emailAddress,
                     style: TextStyle(color: context.textColor),
                     decoration: InputDecoration(
-                      labelText: 'Adresse Email',
+                      labelText: AppStrings.emailLabel(context),
                       labelStyle: TextStyle(color: context.subtitleColor),
                       prefixIcon: Icon(Icons.email_outlined, color: context.subtitleColor),
                       border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
                     ),
                     validator: (val) {
-                      if (val == null || val.trim().isEmpty) return 'Entrez votre email';
-                      if (!val.contains('@')) return 'Email invalide';
+                      if (val == null || val.trim().isEmpty) return enterEmailMsg;
+                      if (!val.contains('@')) return invalidEmailMsg;
                       return null;
                     },
                   ),
@@ -141,7 +155,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     obscureText: _obscurePassword,
                     style: TextStyle(color: context.textColor),
                     decoration: InputDecoration(
-                      labelText: 'Mot de passe',
+                      labelText: AppStrings.passwordLabel(context),
                       labelStyle: TextStyle(color: context.subtitleColor),
                       prefixIcon: Icon(Icons.lock_outline, color: context.subtitleColor),
                       suffixIcon: IconButton(
@@ -151,8 +165,8 @@ class _LoginScreenState extends State<LoginScreen> {
                       border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
                     ),
                     validator: (val) {
-                      if (val == null || val.isEmpty) return 'Entrez votre mot de passe';
-                      if (val.length < 6) return 'Minimum 6 caractères';
+                      if (val == null || val.isEmpty) return enterPasswordMsg;
+                      if (val.length < 6) return minPasswordMsg;
                       return null;
                     },
                   ),
@@ -177,7 +191,10 @@ class _LoginScreenState extends State<LoginScreen> {
                               height: 24,
                               child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2),
                             )
-                          : const Text('Se connecter', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+                          : Text(
+                              AppStrings.signIn(context),
+                              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+                            ),
                     ),
                   ),
 
@@ -188,13 +205,13 @@ class _LoginScreenState extends State<LoginScreen> {
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       Text(
-                        'Pas encore de compte ? ',
+                        AppStrings.noAccountYet(context),
                         style: AppTextStyles.bodySm.copyWith(color: context.subtitleColor),
                       ),
                       GestureDetector(
                         onTap: () => context.go('/register'),
                         child: Text(
-                          'Créer un compte',
+                          AppStrings.createAccount(context),
                           style: AppTextStyles.bodySm.copyWith(
                             color: AppColors.secondary,
                             fontWeight: FontWeight.bold,
@@ -210,7 +227,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   TextButton(
                     onPressed: () => context.go('/dashboard'),
                     child: Text(
-                      'Continuer en mode invité',
+                      AppStrings.continueAsGuest(context),
                       style: AppTextStyles.bodySm.copyWith(color: context.subtitleColor),
                     ),
                   ),

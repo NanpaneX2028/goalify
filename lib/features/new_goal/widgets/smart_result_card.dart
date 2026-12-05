@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/localization/app_strings.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../models/chat_message.dart';
@@ -52,7 +53,7 @@ class SmartResultCard extends StatelessWidget {
                   borderRadius: BorderRadius.circular(6),
                 ),
                 child: Text(
-                  'OBJECTIF S.M.A.R.T.',
+                  AppStrings.smartGoalBadge(context),
                   style: AppTextStyles.labelSm.copyWith(
                     color: Colors.white,
                     fontSize: 10,
@@ -82,27 +83,27 @@ class SmartResultCard extends StatelessWidget {
           // ── Grille des 5 critères S.M.A.R.T. ──────────
           _SmartCriterionRow(
             letter: 'S',
-            label: 'Spécifique',
+            label: AppStrings.smartCritSpecific(context),
             value: result.specific,
           ),
           _SmartCriterionRow(
             letter: 'M',
-            label: 'Mesurable',
+            label: AppStrings.smartCritMeasurable(context),
             value: result.measurable,
           ),
           _SmartCriterionRow(
             letter: 'A',
-            label: 'Atteignable',
+            label: AppStrings.smartCritAchievable(context),
             value: result.achievable,
           ),
           _SmartCriterionRow(
             letter: 'R',
-            label: 'Réaliste',
+            label: AppStrings.smartCritRelevant(context),
             value: result.relevant,
           ),
           _SmartCriterionRow(
             letter: 'T',
-            label: 'Temporel',
+            label: AppStrings.smartCritTimeBound(context),
             value: result.timeBound,
           ),
 
@@ -152,7 +153,7 @@ class SmartResultCard extends StatelessWidget {
                       borderRadius: BorderRadius.circular(10),
                     ),
                   ),
-                  child: Text('Ajuster', style: TextStyle(color: context.textColor)),
+                  child: Text(AppStrings.adjustAction(context), style: TextStyle(color: context.textColor)),
                 ),
               ),
               const SizedBox(width: 12),
@@ -168,9 +169,9 @@ class SmartResultCard extends StatelessWidget {
                     ),
                     elevation: 0,
                   ),
-                  child: const Text(
-                    'C\'est parti ! 🚀',
-                    style: TextStyle(fontWeight: FontWeight.bold),
+                  child: Text(
+                    AppStrings.letsGoAction(context),
+                    style: const TextStyle(fontWeight: FontWeight.bold),
                   ),
                 ),
               ),
@@ -226,7 +227,7 @@ class _SmartCriterionRow extends StatelessWidget {
                 ),
                 children: [
                   TextSpan(
-                    text: '$label : ',
+                    text: AppStrings.isEn(context) ? '$label: ' : '$label : ',
                     style: const TextStyle(fontWeight: FontWeight.bold),
                   ),
                   TextSpan(text: value),

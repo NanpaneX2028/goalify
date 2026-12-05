@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
+import '../../../core/localization/app_strings.dart';
 import '../../../core/state/goal_provider.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text_styles.dart';
@@ -33,7 +34,7 @@ class ProfileScreen extends StatelessWidget {
               onPressed: () => context.go('/dashboard'),
             ),
             title: Text(
-              'Profil & Statistiques',
+              AppStrings.profileStatsTitle(context),
               style: AppTextStyles.title.copyWith(color: context.textColor),
             ),
             centerTitle: true,
@@ -125,7 +126,7 @@ class ProfileScreen extends StatelessWidget {
                       const Icon(Icons.bolt_rounded, color: AppColors.secondary, size: 14),
                       const SizedBox(width: 4),
                       Text(
-                        'Niveau ${user.level} • Élève Goalify',
+                        AppStrings.levelBadge(context, user.level),
                         style: AppTextStyles.labelSm.copyWith(
                           color: context.isDarkMode ? AppColors.secondary : const Color(0xFFB45309),
                           fontWeight: FontWeight.bold,
@@ -168,7 +169,7 @@ class ProfileScreen extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                'PROGRESSION NIVEAU ${user.level}',
+                AppStrings.levelProgression(context, user.level),
                 style: AppTextStyles.labelSm.copyWith(
                   color: context.isDarkMode ? AppColors.secondary : AppColors.primary,
                   letterSpacing: 1.0,
@@ -176,7 +177,7 @@ class ProfileScreen extends StatelessWidget {
                 ),
               ),
               Text(
-                '${user.xpPoints} XP Total',
+                AppStrings.totalXpBadge(context, user.xpPoints),
                 style: AppTextStyles.labelSm.copyWith(
                   color: AppColors.secondary,
                   fontWeight: FontWeight.bold,
@@ -206,7 +207,7 @@ class ProfileScreen extends StatelessWidget {
                 ),
               ),
               Text(
-                'Encore $remainingForNext XP pour le Niveau ${user.level + 1} !',
+                AppStrings.xpToNextLevel(context, remainingForNext, user.level + 1),
                 style: AppTextStyles.bodySm.copyWith(
                   color: context.subtitleColor,
                   fontSize: 11,
@@ -231,9 +232,9 @@ class ProfileScreen extends StatelessWidget {
                 imagePath: user.streakDays > 0
                     ? 'Assets/Icône de flamme ardente en 3D.png'
                     : 'Assets/Icône de flamme argentée en 3D.png',
-                title: 'Série Actuelle',
-                value: '${user.streakDays} jours',
-                subValue: 'Record : ${user.bestStreakDays} jours',
+                title: AppStrings.currentStreak(context),
+                value: AppStrings.daysCount(context, user.streakDays),
+                subValue: AppStrings.bestStreakSub(context, user.bestStreakDays),
                 color: user.streakDays > 0 ? const Color(0xFFF97316) : context.subtitleColor,
               ),
             ),
@@ -241,9 +242,9 @@ class ProfileScreen extends StatelessWidget {
             Expanded(
               child: _StatCard(
                 imagePath: 'Assets/Cible brillante avec fléchette dorée.png',
-                title: 'Objectifs Réussis',
-                value: '$completedGoals complétés',
-                subValue: 'Méthode SMART',
+                title: AppStrings.completedGoals(context),
+                value: AppStrings.completedGoalsValue(context, completedGoals),
+                subValue: AppStrings.smartMethodTag(context),
                 color: AppColors.tertiary,
               ),
             ),
@@ -255,9 +256,9 @@ class ProfileScreen extends StatelessWidget {
             Expanded(
               child: _StatCard(
                 icon: '⭐',
-                title: 'Points XP',
+                title: AppStrings.xpPoints(context),
                 value: '${user.xpPoints} XP',
-                subValue: 'Total accumulé',
+                subValue: AppStrings.totalEarned(context),
                 color: AppColors.secondary,
               ),
             ),
@@ -265,9 +266,9 @@ class ProfileScreen extends StatelessWidget {
             Expanded(
               child: _StatCard(
                 icon: '⚡',
-                title: 'Objectif Actif',
+                title: AppStrings.activeGoal(context),
                 value: '$activeProgressPercent%',
-                subValue: '${activeGoal.stepsCompleted}/${activeGoal.stepsTotal} étapes',
+                subValue: AppStrings.stepsProgressCount(context, activeGoal.stepsCompleted, activeGoal.stepsTotal),
                 color: context.isDarkMode ? AppColors.accentPurple : AppColors.primary,
               ),
             ),
@@ -289,6 +290,7 @@ class ProfileScreen extends StatelessWidget {
     });
 
     int totalValidations = activityMap.values.fold(0, (sum, count) => sum + count);
+    final dayInitials = AppStrings.weekDayInitials(context);
 
     return Container(
       padding: const EdgeInsets.all(20),
@@ -316,7 +318,7 @@ class ProfileScreen extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'CALENDRIER DE DISCIPLINE',
+                      AppStrings.disciplineCalendar(context),
                       style: AppTextStyles.labelSm.copyWith(
                         color: context.isDarkMode ? AppColors.secondary : AppColors.primary,
                         letterSpacing: 1.2,
@@ -324,7 +326,7 @@ class ProfileScreen extends StatelessWidget {
                       ),
                     ),
                     Text(
-                      '$totalValidations étape${totalValidations > 1 ? 's' : ''} validée${totalValidations > 1 ? 's' : ''} sur les 8 dernières semaines',
+                      AppStrings.validationSummary(context, totalValidations),
                       style: AppTextStyles.bodySm.copyWith(
                         color: context.subtitleColor,
                         fontSize: 11,
@@ -340,10 +342,7 @@ class ProfileScreen extends StatelessWidget {
 
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: const [
-              _DayLabel('L'), _DayLabel('M'), _DayLabel('M'),
-              _DayLabel('J'), _DayLabel('V'), _DayLabel('S'), _DayLabel('D'),
-            ],
+            children: dayInitials.map((d) => _DayLabel(d)).toList(),
           ),
 
           const SizedBox(height: 8),
@@ -382,7 +381,7 @@ class ProfileScreen extends StatelessWidget {
                       : Border.all(color: context.borderColor.withOpacity(0.5)),
                 ),
                 child: Tooltip(
-                  message: '$dateStr : $count étape(s) validée(s)',
+                  message: AppStrings.calendarTooltip(context, dateStr, count),
                   child: const SizedBox(),
                 ),
               );
@@ -394,12 +393,12 @@ class ProfileScreen extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.end,
             children: [
-              Text('Moins ', style: AppTextStyles.bodySm.copyWith(fontSize: 10, color: context.subtitleColor)),
+              Text(AppStrings.less(context), style: AppTextStyles.bodySm.copyWith(fontSize: 10, color: context.subtitleColor)),
               _LegendSquare(color: context.containerLowColor),
               const _LegendSquare(color: Color(0xFFA7F3D0)),
               const _LegendSquare(color: Color(0xFF34D399)),
               const _LegendSquare(color: AppColors.tertiary),
-              Text(' Plus', style: AppTextStyles.bodySm.copyWith(fontSize: 10, color: context.subtitleColor)),
+              Text(AppStrings.more(context), style: AppTextStyles.bodySm.copyWith(fontSize: 10, color: context.subtitleColor)),
             ],
           ),
         ],

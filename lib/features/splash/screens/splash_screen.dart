@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import '../../../core/localization/app_strings.dart';
 import '../../../core/services/storage_service.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text_styles.dart';
@@ -242,7 +243,7 @@ class _SplashScreenState extends State<SplashScreen>
           ),
           const SizedBox(width: 6),
           Text(
-            'IA SMART MENTOR CONNECTÉ',
+            AppStrings.splashMentorBadge(context),
             style: AppTextStyles.labelSm.copyWith(
               color: AppColors.secondary,
               fontSize: 11,
@@ -270,7 +271,7 @@ class _SplashScreenState extends State<SplashScreen>
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 32),
       child: Text(
-        'Forgez vos objectifs SMART avec l\'IA et la Gamification.',
+        AppStrings.splashTagline(context),
         textAlign: TextAlign.center,
         style: AppTextStyles.bodyMd.copyWith(
           color: AppColors.splashTextSecondary,
@@ -281,7 +282,7 @@ class _SplashScreenState extends State<SplashScreen>
   }
 
   Widget _buildTags() {
-    final tags = ['SMART', 'XP & STREAKS', 'MENTOR IA'];
+    final tags = AppStrings.splashTags(context);
     return Wrap(
       spacing: 8,
       children: tags.map((tag) {
@@ -316,7 +317,7 @@ class _SplashScreenState extends State<SplashScreen>
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                'Initialisation de votre sanctuaire...',
+                AppStrings.splashInitializing(context),
                 style: AppTextStyles.bodySm.copyWith(
                   color: AppColors.splashTextSecondary,
                   fontSize: 11,

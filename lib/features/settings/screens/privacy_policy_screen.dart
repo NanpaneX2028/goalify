@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import '../../../core/localization/app_strings.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text_styles.dart';
 
@@ -22,7 +23,7 @@ class PrivacyPolicyScreen extends StatelessWidget {
           onPressed: () => context.pop(),
         ),
         title: Text(
-          'Politique de Confidentialité',
+          AppStrings.privacyPolicy(context),
           style: AppTextStyles.title.copyWith(color: context.textColor, fontWeight: FontWeight.bold),
         ),
         centerTitle: true,
@@ -54,7 +55,7 @@ class PrivacyPolicyScreen extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Protection & Conformité RGPD',
+                        AppStrings.privacyHeaderTitle(context),
                         style: AppTextStyles.title.copyWith(
                           color: context.textColor,
                           fontWeight: FontWeight.bold,
@@ -62,7 +63,7 @@ class PrivacyPolicyScreen extends StatelessWidget {
                         ),
                       ),
                       Text(
-                        'Vos données sont chiffrées en AES-256 et ne sont jamais revendues.',
+                        AppStrings.privacyHeaderSub(context),
                         style: AppTextStyles.bodySm.copyWith(
                           color: context.subtitleColor,
                           fontSize: 11,
@@ -79,39 +80,39 @@ class PrivacyPolicyScreen extends StatelessWidget {
 
           _buildSection(
             context,
-            title: '1. Engagement & Vie Privée',
-            content: 'La protection de vos données personnelles est une priorité absolue pour Goalify. Nous collectons uniquement les informations nécessaires au fonctionnement du service et à la personnalisation de vos objectifs SMART.',
+            title: AppStrings.privacySec1Title(context),
+            content: AppStrings.privacySec1Body(context),
           ),
 
           _buildSection(
             context,
-            title: '2. Données Collectées',
-            content: '• Compte : Pseudonyme et e-mail (chiffré en AES-256-GCM en BDD).\n• Mot de passe : Hashé de façon sécurisée avec bcrypt.\n• Progression : Objectifs, étapes validées, XP et streaks de discipline.\n• Dialogue IA : Échanges transmis de façon chiffrée SSL/TLS sans revente de données.',
+            title: AppStrings.privacySec2Title(context),
+            content: AppStrings.privacySec2Body(context),
           ),
 
           _buildSection(
             context,
-            title: '3. Paiements & Données Bancaires',
-            content: 'Goalify ne collecte et ne conserve AUCUNE donnée bancaire. Toutes les transactions d\'abonnement sont traitées directement par Google Play Store et Apple App Store (certifiés PCI-DSS Level 1).',
+            title: AppStrings.privacySec3Title(context),
+            content: AppStrings.privacySec3Body(context),
           ),
 
           _buildSection(
             context,
-            title: '4. Absence de Revente',
-            content: 'Vos données personnelles ne sont JAMAIS vendues, louées ou partagées avec des tiers à des fins publicitaires.',
+            title: AppStrings.privacySec4Title(context),
+            content: AppStrings.privacySec4Body(context),
           ),
 
           _buildSection(
             context,
-            title: '5. Vos Droits (RGPD)',
-            content: 'Vous disposez d\'un droit d\'accès, de rectification, de portabilité et de suppression définitive de vos données ("Droit à l\'oubli"). Pour exercer vos droits, contactez : privacy@goalify.app.',
+            title: AppStrings.privacySec5Title(context),
+            content: AppStrings.privacySec5Body(context),
           ),
 
           const SizedBox(height: 24),
 
           Center(
             child: Text(
-              'Dernière mise à jour : 1er Décembre 2026\nGoalify Inc. • All rights reserved',
+              AppStrings.privacyFooter(context),
               textAlign: TextAlign.center,
               style: AppTextStyles.bodySm.copyWith(color: context.subtitleColor, fontSize: 11),
             ),

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import '../../../core/localization/app_strings.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../models/dashboard_models.dart';
@@ -47,7 +48,7 @@ class DailyChallengeCard extends StatelessWidget {
                   borderRadius: BorderRadius.circular(20),
                 ),
                 child: Text(
-                  '⚡ DÉFI QUOTIDIEN',
+                  AppStrings.dailyChallengeBadge(context),
                   style: AppTextStyles.labelSm.copyWith(
                     color: const Color(0xFFB45309),
                     fontWeight: FontWeight.bold,
@@ -67,7 +68,9 @@ class DailyChallengeCard extends StatelessWidget {
                     const SizedBox(width: 4),
                     Flexible(
                       child: Text(
-                        isCompleted ? 'Complété !' : 'Restant : ${challenge.timeRemaining}',
+                        isCompleted
+                            ? AppStrings.dailyChallengeCompleted(context)
+                            : AppStrings.dailyChallengeRemaining(context, challenge.timeRemaining),
                         overflow: TextOverflow.ellipsis,
                         style: AppTextStyles.bodySm.copyWith(
                           color: isCompleted ? AppColors.tertiary : AppColors.onSurfaceVariant,
@@ -104,7 +107,9 @@ class DailyChallengeCard extends StatelessWidget {
             children: [
               _ChipBadge(
                 icon: isCompleted ? Icons.check_rounded : Icons.bolt_rounded,
-                label: isCompleted ? 'Gain : +${challenge.xpReward} XP' : '+${challenge.xpReward} XP',
+                label: isCompleted
+                    ? AppStrings.dailyChallengeEarned(context, challenge.xpReward)
+                    : '+${challenge.xpReward} XP',
                 iconColor: const Color(0xFFB45309),
                 textColor: AppColors.onBackground,
                 bgColor: const Color(0xFFFEF3C7),
@@ -112,7 +117,7 @@ class DailyChallengeCard extends StatelessWidget {
               if (challenge.hasStreakProtection)
                 _ChipBadge(
                   icon: Icons.shield_outlined,
-                  label: 'Protection Série',
+                  label: AppStrings.streakShield(context),
                   iconColor: AppColors.accentPurple,
                   textColor: AppColors.onBackground,
                   bgColor: const Color(0xFFF3E8FF),
@@ -131,9 +136,9 @@ class DailyChallengeCard extends StatelessWidget {
                     elevation: 0,
                   ),
                   onPressed: onComplete,
-                  child: const Text(
-                    'Compléter',
-                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12),
+                  child: Text(
+                    AppStrings.completeAction(context),
+                    style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12),
                   ),
                 )
               else
@@ -144,12 +149,15 @@ class DailyChallengeCard extends StatelessWidget {
                     borderRadius: BorderRadius.circular(10),
                     border: Border.all(color: const Color(0xFF86EFAC)),
                   ),
-                  child: const Row(
+                  child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Icon(Icons.check_rounded, color: Color(0xFF166534), size: 14),
-                      SizedBox(width: 4),
-                      Text('ACCOMPLI', style: TextStyle(color: Color(0xFF166534), fontWeight: FontWeight.bold, fontSize: 11)),
+                      const Icon(Icons.check_rounded, color: Color(0xFF166534), size: 14),
+                      const SizedBox(width: 4),
+                      Text(
+                        AppStrings.accomplishedUpper(context),
+                        style: const TextStyle(color: Color(0xFF166534), fontWeight: FontWeight.bold, fontSize: 11),
+                      ),
                     ],
                   ),
                 ),

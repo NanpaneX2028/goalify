@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
+import '../../../core/localization/app_strings.dart';
 import '../../../core/state/goal_provider.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text_styles.dart';
@@ -16,7 +17,6 @@ class GoalDetailScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Consumer<GoalProvider>(
       builder: (context, goalProvider, child) {
-        // Recherche de l'objectif correspondant ou de l'objectif principal
         final goal = goalProvider.allGoals.firstWhere(
           (g) => g.id == goalId,
           orElse: () => goalProvider.mainGoal,
@@ -41,7 +41,7 @@ class GoalDetailScreen extends StatelessWidget {
             title: Column(
               children: [
                 Text(
-                  'PERFORMANCE TRACKER',
+                  AppStrings.performanceTracker(context),
                   style: AppTextStyles.labelSm.copyWith(
                     color: context.subtitleColor,
                     fontSize: 9,
@@ -50,7 +50,7 @@ class GoalDetailScreen extends StatelessWidget {
                   ),
                 ),
                 Text(
-                  'Détails de l\'Objectif',
+                  AppStrings.goalDetails(context),
                   style: AppTextStyles.title.copyWith(color: context.textColor, fontWeight: FontWeight.bold),
                 ),
               ],
@@ -60,7 +60,7 @@ class GoalDetailScreen extends StatelessWidget {
               IconButton(
                 icon: Icon(Icons.share_outlined, color: context.textColor, size: 20),
                 onPressed: () {
-                  AppToast.showInfo(context, 'Lien de partage généré ! 🚀');
+                  AppToast.showInfo(context, AppStrings.shareLinkToast(context));
                 },
               ),
             ],
@@ -137,7 +137,7 @@ class GoalDetailScreen extends StatelessWidget {
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: Text(
-                    'INSIGHT QUOTIDIEN',
+                    AppStrings.dailyInsight(context),
                     style: AppTextStyles.labelSm.copyWith(
                       color: const Color(0xFFB45309),
                       fontSize: 9,
@@ -147,7 +147,7 @@ class GoalDetailScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: 6),
                 Text(
-                  'Vous figurez dans le top 5% des pratiquants cette semaine. Maintenez cette rigueur.',
+                  AppStrings.dailyInsightBody(context),
                   style: AppTextStyles.bodySm.copyWith(
                     color: context.textColor,
                     height: 1.35,
@@ -182,7 +182,6 @@ class GoalDetailScreen extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Banner Image / Background Header with Badges
           Container(
             height: 120,
             width: double.infinity,
@@ -220,13 +219,13 @@ class GoalDetailScreen extends StatelessWidget {
                               color: const Color(0xFF10B981),
                               borderRadius: BorderRadius.circular(20),
                             ),
-                            child: const Row(
+                            child: Row(
                               children: [
-                                CircleAvatar(radius: 3, backgroundColor: Colors.white),
-                                SizedBox(width: 4),
+                                const CircleAvatar(radius: 3, backgroundColor: Colors.white),
+                                const SizedBox(width: 4),
                                 Text(
-                                  'EN COURS • FOCUS',
-                                  style: TextStyle(color: Colors.white, fontSize: 9, fontWeight: FontWeight.bold),
+                                  AppStrings.heroFocusBadge(context),
+                                  style: const TextStyle(color: Colors.white, fontSize: 9, fontWeight: FontWeight.bold),
                                 ),
                               ],
                             ),
@@ -250,7 +249,7 @@ class GoalDetailScreen extends StatelessWidget {
                                 ),
                                 const SizedBox(width: 4),
                                 Text(
-                                  '${user.streakDays}j consécutifs',
+                                  AppStrings.streakShort(context, user.streakDays),
                                   style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.bold),
                                 ),
                               ],
@@ -267,7 +266,6 @@ class GoalDetailScreen extends StatelessWidget {
 
           const SizedBox(height: 18),
 
-          // Goal Title & Subtitle
           Text(
             goal.title,
             style: AppTextStyles.headlineSm.copyWith(
@@ -278,18 +276,17 @@ class GoalDetailScreen extends StatelessWidget {
           ),
           const SizedBox(height: 4),
           Text(
-            goal.subtitle.isNotEmpty ? goal.subtitle : 'Discipline quotidienne & suivi SMART',
+            goal.subtitle.isNotEmpty ? goal.subtitle : AppStrings.defaultGoalSubtitle(context),
             style: AppTextStyles.bodySm.copyWith(color: context.subtitleColor, fontSize: 13),
           ),
 
           const SizedBox(height: 20),
 
-          // Progression Bar Header
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                'PROGRESSION GLOBALE',
+                AppStrings.globalProgress(context),
                 style: AppTextStyles.labelSm.copyWith(
                   color: context.subtitleColor,
                   letterSpacing: 1.0,
@@ -297,7 +294,7 @@ class GoalDetailScreen extends StatelessWidget {
                 ),
               ),
               Text(
-                '$percent %',
+                AppStrings.isEn(context) ? '$percent%' : '$percent %',
                 style: AppTextStyles.headlineSm.copyWith(
                   color: AppColors.secondary,
                   fontWeight: FontWeight.bold,
@@ -309,7 +306,6 @@ class GoalDetailScreen extends StatelessWidget {
 
           const SizedBox(height: 8),
 
-          // Progress Bar
           ClipRRect(
             borderRadius: BorderRadius.circular(8),
             child: LinearProgressIndicator(
@@ -322,7 +318,6 @@ class GoalDetailScreen extends StatelessWidget {
 
           const SizedBox(height: 12),
 
-          // Sub Details
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
@@ -331,13 +326,13 @@ class GoalDetailScreen extends StatelessWidget {
                   const Icon(Icons.flag_outlined, color: AppColors.secondary, size: 16),
                   const SizedBox(width: 4),
                   Text(
-                    '${goal.stepsCompleted} / ${goal.stepsTotal} étapes validées',
+                    AppStrings.stepsProgressCount(context, goal.stepsCompleted, goal.stepsTotal),
                     style: AppTextStyles.bodySm.copyWith(color: context.textColor, fontWeight: FontWeight.bold, fontSize: 11.5),
                   ),
                 ],
               ),
               Text(
-                'Récompense : +${goal.xpReward} XP',
+                'XP: +${goal.xpReward} XP',
                 style: AppTextStyles.bodySm.copyWith(color: context.subtitleColor, fontSize: 11),
               ),
             ],
@@ -359,7 +354,7 @@ class GoalDetailScreen extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'MÉTHODE S.M.A.R.T.',
+                  AppStrings.smartMethod(context),
                   style: AppTextStyles.labelSm.copyWith(
                     color: context.textColor,
                     letterSpacing: 1.2,
@@ -367,7 +362,7 @@ class GoalDetailScreen extends StatelessWidget {
                   ),
                 ),
                 Text(
-                  'Alignement opérationnel et indicateurs clés',
+                  AppStrings.smartMethodSub(context),
                   style: AppTextStyles.bodySm.copyWith(color: context.subtitleColor, fontSize: 11),
                 ),
               ],
@@ -378,9 +373,9 @@ class GoalDetailScreen extends StatelessWidget {
                 color: const Color(0xFFDCFCE7),
                 borderRadius: BorderRadius.circular(12),
               ),
-              child: const Text(
-                '4 / 4 validés',
-                style: TextStyle(color: Color(0xFF166534), fontSize: 10, fontWeight: FontWeight.bold),
+              child: Text(
+                AppStrings.fourOfFourValid(context),
+                style: const TextStyle(color: Color(0xFF166534), fontSize: 10, fontWeight: FontWeight.bold),
               ),
             ),
           ],
@@ -388,7 +383,6 @@ class GoalDetailScreen extends StatelessWidget {
 
         const SizedBox(height: 14),
 
-        // Grille 2x2 des 4 piliers SMART
         GridView(
           shrinkWrap: true,
           physics: const NeverScrollableScrollPhysics(),
@@ -400,30 +394,30 @@ class GoalDetailScreen extends StatelessWidget {
           ),
           children: [
             _SmartTile(
-              label: 'SPÉCIFIQUE',
-              title: 'Cadrage Précis',
-              sub: 'Objectif taillé pour l\'action',
+              label: AppStrings.smartSpecificLabel(context),
+              title: AppStrings.smartSpecificTitle(context),
+              sub: AppStrings.smartSpecificSub(context),
               icon: Icons.track_changes_rounded,
               color: AppColors.primary,
             ),
             _SmartTile(
-              label: 'MESURABLE',
-              title: 'Métrique XP & Steps',
-              sub: '${goal.stepsTotal} jalons à accomplir',
+              label: AppStrings.smartMeasurableLabel(context),
+              title: AppStrings.smartMeasurableTitle(context),
+              sub: AppStrings.smartMeasurableSub(context, goal.stepsTotal),
               icon: Icons.analytics_outlined,
               color: AppColors.secondary,
             ),
             _SmartTile(
-              label: 'ATTEIGNABLE',
-              title: 'Niveau Calibré',
-              sub: 'Roadmap progressive',
+              label: AppStrings.smartAchievableLabel(context),
+              title: AppStrings.smartAchievableTitle(context),
+              sub: AppStrings.smartAchievableSub(context),
               icon: Icons.verified_user_outlined,
               color: const Color(0xFF10B981),
             ),
             _SmartTile(
-              label: 'TEMPOREL',
-              title: 'Deadline Fixée',
-              sub: '30 jours de discipline',
+              label: AppStrings.smartTimeBoundLabel(context),
+              title: AppStrings.smartTimeBoundTitle(context),
+              sub: AppStrings.smartTimeBoundSub(context),
               icon: Icons.calendar_today_rounded,
               color: AppColors.accentPurple,
             ),
@@ -447,7 +441,7 @@ class GoalDetailScreen extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'HISTORIQUE RÉCENT',
+                  AppStrings.recentHistory(context),
                   style: AppTextStyles.labelSm.copyWith(
                     color: context.textColor,
                     letterSpacing: 1.2,
@@ -455,13 +449,13 @@ class GoalDetailScreen extends StatelessWidget {
                   ),
                 ),
                 Text(
-                  '${completedList.length} étape${completedList.length > 1 ? 's' : ''} validée${completedList.length > 1 ? 's' : ''} sur le parcours',
+                  AppStrings.recentHistorySub(context, completedList.length),
                   style: AppTextStyles.bodySm.copyWith(color: context.subtitleColor, fontSize: 11),
                 ),
               ],
             ),
             Text(
-              'Voir Tout >',
+              AppStrings.seeAllShort(context),
               style: AppTextStyles.bodySm.copyWith(
                 color: AppColors.secondary,
                 fontWeight: FontWeight.bold,
@@ -487,7 +481,7 @@ class GoalDetailScreen extends StatelessWidget {
                 const SizedBox(width: 10),
                 Expanded(
                   child: Text(
-                    'Aucune étape validée pour l\'instant. Commencez votre première session !',
+                    AppStrings.noCompletedStepsYet(context),
                     style: AppTextStyles.bodySm.copyWith(color: context.subtitleColor),
                   ),
                 ),
@@ -533,7 +527,7 @@ class GoalDetailScreen extends StatelessWidget {
                           ),
                         ),
                         Text(
-                          step.description.isNotEmpty ? step.description : 'Étape validée avec succès',
+                          step.description.isNotEmpty ? step.description : AppStrings.stepCompletedDefaultDesc(context),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: AppTextStyles.bodySm.copyWith(color: context.subtitleColor, fontSize: 11),
@@ -592,15 +586,21 @@ class GoalDetailScreen extends StatelessWidget {
           onPressed: () {
             if (currentStep.status == JourneyStepStatus.current) {
               provider.completeStep(currentStep.id);
-              AppToast.showXp(context, 'Session du jour validée ! +30 XP ⭐ & Streak mis à jour 🔥');
+              AppToast.showXp(
+                context,
+                AppStrings.dailyCheckInSuccessToast(context),
+              );
             } else {
-              AppToast.showInfo(context, 'Toutes les étapes actuelles sont déjà complétées ! 🎉');
+              AppToast.showInfo(
+                context,
+                AppStrings.allStepsCompletedToast(context),
+              );
             }
           },
           icon: Image.asset('Assets/Cible brillante avec fléchette dorée.png', width: 22, height: 22),
-          label: const Text(
-            'ENREGISTRER LE CHECK-IN DU JOUR (+30 XP)',
-            style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+          label: Text(
+            AppStrings.recordDailyCheckIn(context),
+            style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
           ),
         ),
       ),
