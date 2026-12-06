@@ -276,7 +276,7 @@ class _NewGoalScreenState extends State<NewGoalScreen> {
       children: [
         Image.asset(
           'Assets/Chat Mentor(Question).png',
-          height: 140,
+          height: 130,
           fit: BoxFit.contain,
         ),
         const SizedBox(height: 12),

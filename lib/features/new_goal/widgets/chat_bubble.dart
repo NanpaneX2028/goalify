@@ -1,9 +1,8 @@
 import 'package:flutter/material.dart';
-import '../../../core/localization/app_strings.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text_styles.dart';
 
-// ── Bulle du Mentor (IA) avec la Mascotte Renard ───────────
+// ── Bulle du Mentor (IA) avec la Mascotte Libre ───────────
 class MentorBubble extends StatelessWidget {
   final String message;
 
@@ -16,23 +15,14 @@ class MentorBubble extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.end,
         children: [
-          Container(
-            width: 50,
-            height: 50,
-            margin: const EdgeInsets.only(right: 8),
-            decoration: BoxDecoration(
-              color: context.isDarkMode ? const Color(0xFF451A03) : const Color(0xFFFEF3C7),
-              borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: AppColors.secondary.withOpacity(0.3)),
-            ),
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(14),
-              child: Image.asset(
-                'Assets/Chat Mentor(Question).png',
-                width: 50,
-                height: 50,
-                fit: BoxFit.cover,
-              ),
+          // Mascotte seule sans cadre
+          Padding(
+            padding: const EdgeInsets.only(right: 8),
+            child: Image.asset(
+              'Assets/Chat Mentor(Question).png',
+              width: 44,
+              height: 44,
+              fit: BoxFit.contain,
             ),
           ),
 
@@ -43,7 +33,7 @@ class MentorBubble extends StatelessWidget {
                 Padding(
                   padding: const EdgeInsets.only(left: 4, bottom: 4),
                   child: Text(
-                    AppStrings.masterStrategist(context),
+                    'MAÎTRE STRATÈGE',
                     style: AppTextStyles.labelSm.copyWith(
                       color: context.subtitleColor,
                       fontSize: 9,
@@ -180,23 +170,14 @@ class _LoadingBubbleState extends State<LoadingBubble>
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.end,
         children: [
-          Container(
-            width: 50,
-            height: 50,
-            margin: const EdgeInsets.only(right: 8),
-            decoration: BoxDecoration(
-              color: context.isDarkMode ? const Color(0xFF451A03) : const Color(0xFFFEF3C7),
-              borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: AppColors.secondary.withOpacity(0.3)),
-            ),
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(14),
-              child: Image.asset(
-                'Assets/Chat Mentor(réflexion).png',
-                width: 50,
-                height: 50,
-                fit: BoxFit.cover,
-              ),
+          // Mascotte seule sans cadre
+          Padding(
+            padding: const EdgeInsets.only(right: 8),
+            child: Image.asset(
+              'Assets/Chat Mentor(réflexion).png',
+              width: 44,
+              height: 44,
+              fit: BoxFit.contain,
             ),
           ),
           Container(

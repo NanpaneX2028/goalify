@@ -26,32 +26,17 @@ class DashboardAppBar extends StatelessWidget implements PreferredSizeWidget {
       ),
       child: Row(
         children: [
-          // Mascot Avatar with soft glow ring
-          Container(
-            width: 54,
-            height: 54,
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(16),
-              color: context.cardColor,
-              boxShadow: [
-                BoxShadow(
-                  color: AppColors.accentPurple.withOpacity(0.2),
-                  blurRadius: 10,
-                  offset: const Offset(0, 4),
-                ),
-              ],
-              border: Border.all(color: AppColors.accentPurple.withOpacity(0.3), width: 1.5),
-            ),
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(16),
-              child: Image.asset(
-                user.streakDays == 0 ? 'Assets/Dashboard(streak 0j).png' : 'Assets/Dashboard (Acceuil°.png',
-                fit: BoxFit.cover,
-                errorBuilder: (_, __, ___) => Center(
-                  child: Text(
-                    user.name.isNotEmpty ? user.name.substring(0, 1) : 'A',
-                    style: TextStyle(fontWeight: FontWeight.bold, color: context.textColor),
-                  ),
+          // Mascot Avatar (Libre, sans cadre)
+          SizedBox(
+            width: 48,
+            height: 48,
+            child: Image.asset(
+              user.streakDays == 0 ? 'Assets/Dashboard(streak 0j).png' : 'Assets/Dashboard (Acceuil°.png',
+              fit: BoxFit.contain,
+              errorBuilder: (_, __, ___) => Center(
+                child: Text(
+                  user.name.isNotEmpty ? user.name.substring(0, 1) : 'A',
+                  style: TextStyle(fontWeight: FontWeight.bold, color: context.textColor),
                 ),
               ),
             ),
@@ -67,7 +52,7 @@ class DashboardAppBar extends StatelessWidget implements PreferredSizeWidget {
                 Row(
                   children: [
                     Text(
-                      AppStrings.greeting(context, user.name),
+                      'Hey, ${user.name} !',
                       overflow: TextOverflow.ellipsis,
                       style: AppTextStyles.title.copyWith(
                         color: context.textColor,
@@ -83,7 +68,7 @@ class DashboardAppBar extends StatelessWidget implements PreferredSizeWidget {
                         borderRadius: BorderRadius.circular(10),
                       ),
                       child: Text(
-                        AppStrings.levelShort(context, user.level),
+                        'Lvl ${user.level}',
                         style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.bold),
                       ),
                     ),
@@ -105,7 +90,7 @@ class DashboardAppBar extends StatelessWidget implements PreferredSizeWidget {
             imagePath: isStreakActive
                 ? 'Assets/Icône de flamme ardente en 3D.png'
                 : 'Assets/Icône de flamme argentée en 3D.png',
-            value: AppStrings.streakShort(context, user.streakDays),
+            value: '${user.streakDays}j',
             color: isStreakActive ? const Color(0xFFF97316) : context.subtitleColor,
             bgColor: isStreakActive
                 ? (context.isDarkMode ? const Color(0xFF431407) : const Color(0xFFFFF7ED))

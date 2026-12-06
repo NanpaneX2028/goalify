@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../../../core/localization/app_strings.dart';
 import '../../../core/localization/locale_provider.dart';
 import '../../../core/state/goal_provider.dart';
+import '../../../core/services/notification_service.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../../core/theme/theme_provider.dart';
@@ -78,6 +79,24 @@ class SettingsScreen extends StatelessWidget {
                 title: AppStrings.privacyPolicy(context),
                 subtitle: AppStrings.privacyPolicySub(context),
                 onTap: () => context.push('/privacy-policy'),
+              ),
+              const SizedBox(height: 8),
+              _SettingsTile(
+                icon: Icons.notifications_active_rounded,
+                iconColor: const Color(0xFFF97316),
+                title: 'Rappels de Série & Focus Matinal',
+                subtitle: 'Notifications à 09h00, 20h00 & Dimanche 19h00',
+                onTap: () async {
+                  await NotificationService.scheduleDailyStreakReminder(
+                    streakDays: goalProvider.user.streakDays,
+                  );
+                  await NotificationService.scheduleMorningFocusReminder(
+                    goalTitle: goalProvider.mainGoal.title,
+                  );
+                  if (context.mounted) {
+                    AppToast.showSuccess(context, 'Rappels automatiques reprogrammés ! 🔔');
+                  }
+                },
               ),
 
               const SizedBox(height: 24),
@@ -295,24 +314,16 @@ class SettingsScreen extends StatelessWidget {
       ),
       child: Row(
         children: [
-          Container(
-            width: 72,
-            height: 72,
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(18),
-              color: AppColors.surfaceVariant,
-              border: Border.all(color: AppColors.accentPurple.withOpacity(0.3), width: 2),
-            ),
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(18),
-              child: Image.asset(
-                'Assets/Dashboard (Acceuil°.png',
-                fit: BoxFit.cover,
-                errorBuilder: (_, __, ___) => Center(
-                  child: Text(
-                    user.name.isNotEmpty ? user.name.substring(0, 1) : 'A',
-                    style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: AppColors.primary),
-                  ),
+          SizedBox(
+            width: 56,
+            height: 56,
+            child: Image.asset(
+              'Assets/Dashboard (Acceuil°.png',
+              fit: BoxFit.contain,
+              errorBuilder: (_, __, ___) => Center(
+                child: Text(
+                  user.name.isNotEmpty ? user.name.substring(0, 1) : 'A',
+                  style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: AppColors.primary),
                 ),
               ),
             ),

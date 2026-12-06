@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'core/localization/locale_provider.dart';
 import 'core/router/app_router.dart';
+import 'core/services/notification_service.dart';
 import 'core/services/storage_service.dart';
 import 'core/state/goal_provider.dart';
 import 'core/theme/app_colors.dart';
@@ -16,6 +17,12 @@ void main() async {
   final goalProvider = GoalProvider(storageService);
   final themeProvider = ThemeProvider(storageService);
   final localeProvider = LocaleProvider(storageService);
+
+  // Initialisation du service de notifications locales
+  await NotificationService.init();
+  NotificationService.scheduleDailyStreakReminder(streakDays: goalProvider.user.streakDays);
+  NotificationService.scheduleMorningFocusReminder(goalTitle: goalProvider.mainGoal.title);
+  NotificationService.scheduleSundayResetReminder();
 
   // Force l'orientation portrait sur l'écran
   await SystemChrome.setPreferredOrientations([

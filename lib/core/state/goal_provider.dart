@@ -3,6 +3,7 @@ import '../../features/dashboard/models/dashboard_models.dart';
 import '../../features/new_goal/models/chat_message.dart';
 import '../services/auth_client_service.dart';
 import '../services/goal_client_service.dart';
+import '../services/notification_service.dart';
 import '../services/storage_service.dart';
 import '../services/user_client_service.dart';
 
@@ -13,13 +14,26 @@ class GoalProvider extends ChangeNotifier {
   MainGoal _mainGoal = MockData.mainGoal;
   List<MainGoal> _allGoals = [MockData.mainGoal];
   List<JourneyStep> _journeySteps = MockData.journeySteps;
+  bool _isEn = false;
 
   GoalProvider(this._storageService) {
     _loadState();
   }
 
+  void updateLanguage(bool isEn) {
+    if (_isEn != isEn) {
+      _isEn = isEn;
+      if (_user.id.isEmpty || _user.id == 'mock_user_1') {
+        _user = MockData.userFor(_isEn);
+        _mainGoal = MockData.mainGoalFor(_isEn);
+        _allGoals = [MockData.mainGoalFor(_isEn)];
+        _journeySteps = MockData.journeyStepsFor(_isEn);
+        notifyListeners();
+      }
+    }
+  }
+
   // ── GETTERS ──────────────────────────────────────────
-  bool get _isEn => _storageService.isEnPreferred;
   UserProfile get user => _user;
   MainGoal get mainGoal => _mainGoal;
   List<MainGoal> get allGoals => _allGoals;
@@ -44,11 +58,9 @@ class GoalProvider extends ChangeNotifier {
 
     notifyListeners();
 
-    // Synchronisation automatique depuis le Cloud PostgreSQL lors du chargement
     fetchAndSyncUserGoalsFromServer();
   }
 
-  // ── RÉCUPÉRATION MULTI-APPAREILS DEPUIS POSTGRESQL ─────────
   Future<void> fetchAndSyncUserGoalsFromServer() async {
     if (_user.id.isEmpty || _user.id == 'mock_user_1') return;
 
@@ -73,7 +85,6 @@ class GoalProvider extends ChangeNotifier {
     }
   }
 
-  // ── REINITIALISER L'ETAT LORS D'UNE NOUVELLE CONNEXION/INSCRIPTION ──
   Future<void> onUserAuthenticated(UserProfile authenticatedUser, {bool isNewUser = false}) async {
     if (isNewUser) {
       await _storageService.clearUserSession();
@@ -82,8 +93,8 @@ class GoalProvider extends ChangeNotifier {
       _allGoals = [];
       _mainGoal = MainGoal(
         id: 'initial_goal',
-        title: _isEn ? 'Create your 1st Goal' : 'Créez votre 1er Objectif',
-        subtitle: _isEn ? 'Tap + to get started with your AI mentor' : 'Appuyez sur + pour démarrer avec votre mentor IA',
+        title: _isEn ? 'Create Your 1st Goal' : 'Créez votre 1er Objectif',
+        subtitle: _isEn ? 'Tap + to start with your AI mentor' : 'Appuyez sur + pour démarrer avec votre mentor IA',
         status: 'en_cours',
         progress: 0.0,
         stepsCompleted: 0,
@@ -93,8 +104,8 @@ class GoalProvider extends ChangeNotifier {
       _journeySteps = [
         JourneyStep(
           id: '1',
-          title: _isEn ? 'Sanctuary Setup' : 'Initialisation du Sanctuaire',
-          description: _isEn ? 'Chat with your AI mentor to define your first ambition.' : 'Discutez avec votre mentor IA pour définir votre première ambition.',
+          title: _isEn ? 'Sanctuary Initialization' : 'Initialisation du Sanctuaire',
+          description: _isEn ? 'Chat with your AI mentor to define your ambition.' : 'Discitez avec votre mentor IA pour définir votre première ambition.',
           label: _isEn ? 'TO DO' : 'À FAIRE',
           status: JourneyStepStatus.current,
         ),
@@ -113,7 +124,6 @@ class GoalProvider extends ChangeNotifier {
 
     notifyListeners();
 
-    // Synchronisation Cloud pour récupérer les objectifs créés sur d'autres appareils
     await fetchAndSyncUserGoalsFromServer();
   }
 
@@ -158,8 +168,9 @@ class GoalProvider extends ChangeNotifier {
     );
   }
 
-  // ── ADD XP & LEVEL LOGIC ─────────────────────────────
+  // ── ADD XP & LEVEL LOGIC (avec Célébration par Notification) ─────────
   Future<void> addXp(int amount) async {
+    int oldLevel = _user.level;
     int newXp = _user.xpPoints + amount;
     int newLevel = _user.level;
 
@@ -173,10 +184,16 @@ class GoalProvider extends ChangeNotifier {
     );
 
     await _saveUserProfileAndSync();
+
+    // 🏆 Célébration par notification si l'élève monte en niveau !
+    if (newLevel > oldLevel) {
+      NotificationService.showLevelUpNotification(newLevel: newLevel);
+    }
+
     notifyListeners();
   }
 
-  // ── SET GOAL FROM SMART RESULT (XP dynamique selon complexité) ──────
+  // ── SET GOAL FROM SMART RESULT ───────────────────────
   Future<void> setGoalFromSmartResult(SmartGoalResult smartResult) async {
     final String goalId = 'goal_${DateTime.now().millisecondsSinceEpoch}';
     final int dynamicXpReward = 100 + (smartResult.milestones.length * 40);
@@ -201,7 +218,7 @@ class GoalProvider extends ChangeNotifier {
     dynamicSteps.add(JourneyStep(
       id: '1',
       title: _isEn ? 'SMART Goal Validation' : 'Validation Objectif SMART',
-      description: _isEn ? 'Goal structured and validated by AI.' : 'Objectif cadré et validé par l\'intelligence artificielle.',
+      description: _isEn ? 'Goal framed and validated by AI.' : 'Objectif cadré et validé par l\'intelligence artificielle.',
       label: _isEn ? 'COMPLETED' : 'COMPLÉTÉ',
       status: JourneyStepStatus.completed,
       isLeft: false,
@@ -226,9 +243,7 @@ class GoalProvider extends ChangeNotifier {
 
       String label = isCurrent
           ? (_isEn ? 'CURRENT STEP' : 'ÉTAPE ACTUELLE')
-          : (isLast
-              ? (_isEn ? 'FINAL GOAL' : 'OBJECTIF FINAL')
-              : (_isEn ? 'LOCKED' : 'VERROUILLÉ'));
+          : (isLast ? (_isEn ? 'FINAL GOAL' : 'OBJECTIF FINAL') : (_isEn ? 'LOCKED' : 'VERROUILLÉ'));
 
       dynamicSteps.add(JourneyStep(
         id: stepId,
@@ -248,13 +263,11 @@ class GoalProvider extends ChangeNotifier {
     await _storageService.saveAllGoals(_allGoals);
     await _storageService.saveJourneyStepsForGoal(_mainGoal.id, _journeySteps);
 
-    // Synchronisation vers PostgreSQL Railway
     await _syncGoalToServer(_mainGoal, _journeySteps);
 
     await addXp(20);
   }
 
-  // ── DÉFINIR COMME OBJECTIF PRINCIPAL ET CHARGER SA ROADMAP ─────────
   Future<void> setActiveGoal(MainGoal goal) async {
     _mainGoal = goal;
     _journeySteps = _storageService.loadJourneyStepsForGoal(goal.id);
@@ -266,7 +279,6 @@ class GoalProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  // ── BASCULER STATUT COMPLÉTÉ ─────────────────────────
   Future<void> toggleGoalCompletion(String goalId) async {
     final index = _allGoals.indexWhere((g) => g.id == goalId);
     if (index == -1) return;
@@ -293,7 +305,6 @@ class GoalProvider extends ChangeNotifier {
 
     await _storageService.saveAllGoals(_allGoals);
 
-    // Synchronisation de la mise à jour
     await _syncGoalToServer(updatedGoal, _journeySteps);
 
     if (isNowComplete) {
@@ -303,7 +314,6 @@ class GoalProvider extends ChangeNotifier {
     }
   }
 
-  // ── SUPPRIMER UN OBJECTIF ─────────────────────────────
   Future<void> deleteGoal(String goalId) async {
     final updatedList = _allGoals.where((g) => g.id != goalId).toList();
     _allGoals = updatedList;
@@ -315,8 +325,8 @@ class GoalProvider extends ChangeNotifier {
       } else {
         _mainGoal = MainGoal(
           id: 'initial_goal',
-          title: _isEn ? 'Create your 1st Goal' : 'Créez votre 1er Objectif',
-          subtitle: _isEn ? 'Tap + to get started with your AI mentor' : 'Appuyez sur + pour démarrer avec votre mentor IA',
+          title: _isEn ? 'Create Your 1st Goal' : 'Créez votre 1er Objectif',
+          subtitle: _isEn ? 'Tap + to start with your AI mentor' : 'Appuyez sur + pour démarrer avec votre mentor IA',
           status: 'en_cours',
           progress: 0.0,
           stepsCompleted: 0,
@@ -332,13 +342,11 @@ class GoalProvider extends ChangeNotifier {
 
     await _storageService.saveAllGoals(_allGoals);
 
-    // Suppression sur PostgreSQL
     await _deleteGoalFromServer(goalId);
 
     notifyListeners();
   }
 
-  // ── COMPLETE A JOURNEY STEP (+30 XP + Streak Increment on New Day) ──
   Future<void> completeStep(String stepId) async {
     final index = _journeySteps.indexWhere((s) => s.id == stepId);
     if (index == -1) return;
@@ -349,10 +357,8 @@ class GoalProvider extends ChangeNotifier {
       return;
     }
 
-    // 1. Enregistrer l'activité du jour
     await _storageService.recordTodayActivity();
 
-    // 2. Gestion du Streak 🔥 : augmente uniquement sur un NOUVEAU jour
     final today = DateTime.now();
     final todayStr = '${today.year}-${today.month.toString().padLeft(2, '0')}-${today.day.toString().padLeft(2, '0')}';
     final lastActiveStr = _storageService.getLastActiveDate();
@@ -402,7 +408,6 @@ class GoalProvider extends ChangeNotifier {
     await _storageService.saveMainGoal(_mainGoal);
     await _storageService.saveJourneyStepsForGoal(_mainGoal.id, _journeySteps);
 
-    // Synchroniser l'objectif mis à jour vers Railway
     await _syncGoalToServer(_mainGoal, _journeySteps);
 
     await addXp(30);

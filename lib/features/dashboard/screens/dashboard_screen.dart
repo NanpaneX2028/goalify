@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import '../../../core/localization/app_strings.dart';
 import '../../../core/localization/locale_provider.dart';
+import '../../../core/services/notification_service.dart';
 import '../../../core/state/goal_provider.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text_styles.dart';
@@ -140,6 +141,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       mentorTip = tip;
                       isLoadingTip = false;
                     });
+                    NotificationService.showMentorAdviceNotification(
+                      advice: tip,
+                      goalTitle: goalProvider.mainGoal.title,
+                    );
                   },
                   icon: const Icon(Icons.lightbulb_rounded, size: 18),
                   label: Text(AppStrings.askMentorTip(context), style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),

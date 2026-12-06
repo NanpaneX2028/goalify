@@ -10,12 +10,8 @@ workflows:
     scripts:
       - name: Install Flutter dependencies
         script: flutter pub get
-      - name: Update CocoaPods & RevenueCat Pod
-        script: |
-          cd ios
-          pod repo update
-          pod update RevenueCat
-          cd ..
+      - name: Update CocoaPods repo
+        script: pod repo update
       - name: Build iOS App
         script: flutter build ipa --release --no-codesign
     artifacts:
