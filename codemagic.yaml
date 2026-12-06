@@ -3,41 +3,45 @@ workflows:
     name: Goalify iOS Release IPA
     max_build_duration: 30
     instance_type: mac_mini_m1
+    integrations:
+      app_store_connect: codemagic   # your App Store Connect API key integration name
     environment:
       flutter: stable
-      xcode: 15.2
+      xcode: 15.4
       cocoapods: default
+    ios_signing:
+      distribution_type: app_store
+      bundle_identifier: com.example.goalify
     scripts:
-      - name: Clean build & get Flutter dependencies
+      - name: Get Flutter dependencies
         script: |
           flutter clean
           flutter pub get
-      - name: Clean Pods & Update CocoaPods
+      - name: Install CocoaPods dependencies
         script: |
           cd ios
-          rm -rf Pods Podfile.lock
-          pod repo update
-          pod install --repo-update
+          pod install
           cd ..
-      - name: Build iOS App
-        script: flutter build ipa --release --no-codesign
+      - name: Build signed IPA
+        script: flutter build ipa --release
     artifacts:
       - build/ios/ipa/*.ipa
-      - build/ios/iphoneos/*.app
+    publishing:
+      app_store_connect:
+        submit_to_testflight: true
 
   android-workflow:
-    name: Goalify Android Release APK
+    name: Goalify Android Release AAB
     max_build_duration: 30
-    instance_type: mac_mini_m1
+    instance_type: linux_x2
     environment:
       flutter: stable
+    android_signing:
+      - goalify_keystore           # your keystore reference name
     scripts:
-      - name: Install dependencies
+      - name: Get Flutter dependencies
         script: flutter pub get
-      - name: Build Android APK & AppBundle
-        script: |
-          flutter build apk --release
-          flutter build appbundle --release
+      - name: Build signed app bundle
+        script: flutter build appbundle --release
     artifacts:
-      - build/app/outputs/flutter-apk/*.apk
       - build/app/outputs/bundle/release/*.aab
