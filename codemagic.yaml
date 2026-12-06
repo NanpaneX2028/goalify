@@ -8,12 +8,16 @@ workflows:
       xcode: latest
       cocoapods: default
     scripts:
-      - name: Install dependencies & update RevenueCat Pod
+      - name: Clean build & get Flutter dependencies
         script: |
+          flutter clean
           flutter pub get
+      - name: Clean Pods & Update CocoaPods
+        script: |
           cd ios
+          rm -rf Pods Podfile.lock
           pod repo update
-          pod update RevenueCat
+          pod install --repo-update
           cd ..
       - name: Build iOS App
         script: flutter build ipa --release --no-codesign
