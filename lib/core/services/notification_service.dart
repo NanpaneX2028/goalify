@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:timezone/data/latest_all.dart' as tz;
 import 'package:timezone/timezone.dart' as tz;
@@ -47,34 +48,61 @@ class NotificationService {
     }
   }
 
+  /// Helper pour charger l'image d'asset de la mascotte sous forme de Bitmap Android
+  static Future<ByteArrayAndroidBitmap?> _getBitmapFromAsset(String assetPath) async {
+    try {
+      final ByteData byteData = await rootBundle.load(assetPath);
+      return ByteArrayAndroidBitmap(byteData.buffer.asUint8List());
+    } catch (e) {
+      debugPrint('⚠️ [NOTIFICATION ASSET FAIL] Impossible de charger $assetPath: $e');
+      return null;
+    }
+  }
+
   // 1. Rappel Quotidien de Maintien de la Série (🔥 20h00)
   static Future<void> scheduleDailyStreakReminder({
     int streakDays = 1,
     int hour = 20,
     int minute = 0,
+    bool isEn = false,
   }) async {
     try {
+      final assetPath = isEn
+          ? 'Assets/Streak_eng.png'
+          : 'Assets/goalify_notification_streak.png';
+      final streakBitmap = await _getBitmapFromAsset(assetPath);
+
+      final title = isEn
+          ? '🔥 Protect your $streakDays-day Streak!'
+          : '🔥 Protégez votre Série de $streakDays jour${streakDays > 1 ? 's' : ''} !';
+
+      final body = isEn
+          ? 'Complete a step tonight to keep your flame alive and earn +30 XP.'
+          : 'Validez une étape ce soir pour conserver votre flamme et gagner +30 XP.';
+
       await _notificationsPlugin.zonedSchedule(
         1001,
-        '🔥 Protégez votre Série de $streakDays jour${streakDays > 1 ? 's' : ''} !',
-        'Validez une étape ce soir pour conserver votre flamme et gagner +30 XP.',
+        title,
+        body,
         _nextInstanceOfTime(hour, minute),
-        const NotificationDetails(
+        NotificationDetails(
           android: AndroidNotificationDetails(
             'streak_channel',
             'Rappels de Série 🔥',
             channelDescription: 'Notifications pour éviter de perdre votre streak',
             importance: Importance.high,
             priority: Priority.high,
+            largeIcon: streakBitmap,
+            styleInformation: BigTextStyleInformation(body),
           ),
-          iOS: DarwinNotificationDetails(),
+          iOS: const DarwinNotificationDetails(),
         ),
         androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
         uiLocalNotificationDateInterpretation:
             UILocalNotificationDateInterpretation.absoluteTime,
         matchDateTimeComponents: DateTimeComponents.time,
       );
-      debugPrint('⏰ [NOTIFICATION PROGRAMMÉE] Rappel de série à $hour:$minute');
+      debugPrint('⏰ [NOTIFICATION PROGRAMMÉE] Rappel de série à $hour:$minute ($assetPath)');
     } catch (e) {
       debugPrint('⚠️ [NOTIFICATION SCHEDULE FAIL] $e');
     }
@@ -85,30 +113,45 @@ class NotificationService {
     String goalTitle = '',
     int hour = 9,
     int minute = 0,
+    bool isEn = false,
   }) async {
     try {
-      final title = goalTitle.isNotEmpty ? goalTitle : 'Votre ambition du trimestre';
+      final assetPath = isEn
+          ? 'Assets/Focus_time_english .png'
+          : 'Assets/goalify_notification_focus.png';
+      final focusBitmap = await _getBitmapFromAsset(assetPath);
+
+      final defaultTitle = isEn ? 'Your quarterly ambition' : 'Votre ambition du trimestre';
+      final currentGoalTitle = goalTitle.isNotEmpty ? goalTitle : defaultTitle;
+
+      final title = isEn ? '🎯 Goalify Morning Focus' : '🎯 Focus Matinal Goalify';
+      final body = isEn
+          ? 'Take 15 minutes today to make progress on: "$currentGoalTitle"'
+          : 'Prenez 15 minutes aujourd\'hui pour progresser sur : « $currentGoalTitle »';
+
       await _notificationsPlugin.zonedSchedule(
         1002,
-        '🎯 Focus Matinal Goalify',
-        'Prenez 15 minutes aujourd\'hui pour progresser sur : « $title »',
+        title,
+        body,
         _nextInstanceOfTime(hour, minute),
-        const NotificationDetails(
+        NotificationDetails(
           android: AndroidNotificationDetails(
             'focus_channel',
             'Rappels de Focus 🎯',
             channelDescription: 'Notifications matinales pour vos objectifs',
             importance: Importance.defaultImportance,
             priority: Priority.defaultPriority,
+            largeIcon: focusBitmap,
+            styleInformation: BigTextStyleInformation(body),
           ),
-          iOS: DarwinNotificationDetails(),
+          iOS: const DarwinNotificationDetails(),
         ),
         androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
         uiLocalNotificationDateInterpretation:
             UILocalNotificationDateInterpretation.absoluteTime,
         matchDateTimeComponents: DateTimeComponents.time,
       );
-      debugPrint('⏰ [NOTIFICATION PROGRAMMÉE] Focus matinal à $hour:$minute');
+      debugPrint('⏰ [NOTIFICATION PROGRAMMÉE] Focus matinal à $hour:$minute ($assetPath)');
     } catch (e) {
       debugPrint('⚠️ [NOTIFICATION SCHEDULE FAIL] $e');
     }
@@ -118,22 +161,35 @@ class NotificationService {
   static Future<void> scheduleSundayResetReminder({
     int hour = 19,
     int minute = 0,
+    bool isEn = false,
   }) async {
     try {
+      final assetPath = isEn
+          ? 'Assets/Focus_time_english .png'
+          : 'Assets/goalify_notification_focus.png';
+      final sundayBitmap = await _getBitmapFromAsset(assetPath);
+
+      final title = isEn ? '🗓️ Sunday Evening Ritual' : '🗓️ Rituel du Dimanche Soir';
+      final body = isEn
+          ? 'Now is the perfect time to frame your SMART goals for the week with your Master Mentor.'
+          : 'C\'est le moment idéal pour cadrer vos objectifs SMART de la semaine avec le Maître Stratège.';
+
       await _notificationsPlugin.zonedSchedule(
         1003,
-        '🗓️ Rituel du Dimanche Soir',
-        'C\'est le moment idéal pour cadrer vos objectifs SMART de la semaine avec le Maître Stratège.',
+        title,
+        body,
         _nextInstanceOfSundayTime(hour, minute),
-        const NotificationDetails(
+        NotificationDetails(
           android: AndroidNotificationDetails(
             'sunday_channel',
             'Rituel du Dimanche 🗓️',
             channelDescription: 'Notifications de planification hebdomadaire',
             importance: Importance.defaultImportance,
             priority: Priority.defaultPriority,
+            largeIcon: sundayBitmap,
+            styleInformation: BigTextStyleInformation(body),
           ),
-          iOS: DarwinNotificationDetails(),
+          iOS: const DarwinNotificationDetails(),
         ),
         androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
         uiLocalNotificationDateInterpretation:
@@ -147,24 +203,42 @@ class NotificationService {
   }
 
   // 4. Célébration de Montée de Niveau Instantanée (🏆 LEVEL UP)
-  static Future<void> showLevelUpNotification({required int newLevel}) async {
+  static Future<void> showLevelUpNotification({
+    required int newLevel,
+    bool isEn = false,
+  }) async {
     try {
+      final assetPath = isEn
+          ? 'Assets/Level_up_eng.png'
+          : 'Assets/goalify_notification_victory.png';
+      final victoryBitmap = await _getBitmapFromAsset(assetPath);
+
+      final title = isEn
+          ? '🏆 CONGRATULATIONS! LEVEL $newLevel REACHED!'
+          : '🏆 FÉLICITATIONS ! NIVEAU $newLevel FRANCHI !';
+
+      final body = isEn
+          ? 'You reached Level $newLevel! Your master discipline is paying off.'
+          : 'Vous venez de monter au Niveau $newLevel ! Votre discipline de maître porte ses fruits.';
+
       await _notificationsPlugin.show(
         2001,
-        '🏆 FÉLICITATIONS ! NIVEAU $newLevel FRANCHI !',
-        'Vous venez de monter au Niveau $newLevel ! Votre discipline de maître porte ses fruits.',
-        const NotificationDetails(
+        title,
+        body,
+        NotificationDetails(
           android: AndroidNotificationDetails(
             'levelup_channel',
             'Célébrations de Niveau 🏆',
             channelDescription: 'Notifications lors d\'un passage de niveau',
             importance: Importance.high,
             priority: Priority.high,
+            largeIcon: victoryBitmap,
+            styleInformation: BigTextStyleInformation(body),
           ),
-          iOS: DarwinNotificationDetails(),
+          iOS: const DarwinNotificationDetails(),
         ),
       );
-      debugPrint('🎉 [NOTIFICATION LEVEL UP] Niveau $newLevel célébré !');
+      debugPrint('🎉 [NOTIFICATION LEVEL UP] Niveau $newLevel célébré avec $assetPath !');
     } catch (e) {
       debugPrint('⚠️ [NOTIFICATION LEVEL UP FAIL] $e');
     }
@@ -174,28 +248,33 @@ class NotificationService {
   static Future<void> showMentorAdviceNotification({
     required String advice,
     String? goalTitle,
+    bool isEn = false,
   }) async {
     try {
+      final mascotBitmap = await _getBitmapFromAsset('Assets/Gardienne chibi à la clé magique.png');
+
       final title = goalTitle != null && goalTitle.isNotEmpty
-          ? '💡 Conseil du Maître sur « $goalTitle »'
-          : '💡 Conseil Tactique du Maître Stratège';
+          ? (isEn ? '💡 Master Tip on "$goalTitle"' : '💡 Conseil du Maître sur « $goalTitle »')
+          : (isEn ? '💡 Master Strategy Tip' : '💡 Conseil Tactique du Maître Stratège');
 
       await _notificationsPlugin.show(
         2002,
         title,
         advice,
-        const NotificationDetails(
+        NotificationDetails(
           android: AndroidNotificationDetails(
             'advice_channel',
             'Conseils du Maître 💡',
             channelDescription: 'Astuces et conseils du mentor IA',
-            importance: Importance.defaultImportance,
-            priority: Priority.defaultPriority,
+            importance: Importance.high,
+            priority: Priority.high,
+            largeIcon: mascotBitmap,
+            styleInformation: BigTextStyleInformation(advice),
           ),
-          iOS: DarwinNotificationDetails(),
+          iOS: const DarwinNotificationDetails(),
         ),
       );
-      debugPrint('💡 [NOTIFICATION MENTOR TIP] Conseil envoyé');
+      debugPrint('💡 [NOTIFICATION MENTOR TIP] Conseil envoyé avec avatar latéral');
     } catch (e) {
       debugPrint('⚠️ [NOTIFICATION MENTOR TIP FAIL] $e');
     }

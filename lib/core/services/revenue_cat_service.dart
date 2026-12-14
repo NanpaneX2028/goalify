@@ -5,7 +5,7 @@ class RevenueCatService {
   // Fournir les clés via --dart-define=REVENUECAT_ANDROID_KEY=... / REVENUECAT_IOS_KEY=...
   static const String _apiKeyAndroid = String.fromEnvironment(
     'REVENUECAT_ANDROID_KEY',
-    defaultValue: 'goog_YOUR_REVENUECAT_PUBLIC_KEY',
+    defaultValue: 'goog_qFlUjXqWwyweqRelSZziKRshmPo',
   );
   static const String _apiKeyIOS = String.fromEnvironment(
     'REVENUECAT_IOS_KEY',
@@ -48,7 +48,11 @@ class RevenueCatService {
   static Future<Offerings?> getOfferings() async {
     if (!isConfigured) return null;
     try {
-      return await Purchases.getOfferings();
+      final offerings = await Purchases.getOfferings();
+      if (kDebugMode) {
+        debugPrint('📦 [REVENUECAT OFFERINGS] current: ${offerings.current?.identifier}, all: ${offerings.all.keys}');
+      }
+      return offerings;
     } catch (e) {
       if (kDebugMode) debugPrint('⚠️ [REVENUECAT OFFERINGS FAIL] $e');
       return null;
@@ -58,8 +62,8 @@ class RevenueCatService {
   static Future<bool> purchasePackage(Package package) async {
     if (!isConfigured) return false;
     try {
-      final customerInfo = await Purchases.purchasePackage(package);
-      return customerInfo.entitlements.all['premium']?.isActive ?? false;
+      final purchaseResult = await Purchases.purchasePackage(package);
+      return purchaseResult.customerInfo.entitlements.all['premium']?.isActive ?? false;
     } catch (e) {
       if (kDebugMode) debugPrint('⚠️ [REVENUECAT PURCHASE FAIL] $e');
       return false;
@@ -73,6 +77,17 @@ class RevenueCatService {
       return customerInfo.entitlements.all['premium']?.isActive ?? false;
     } catch (e) {
       if (kDebugMode) debugPrint('⚠️ [REVENUECAT RESTORE FAIL] $e');
+      return false;
+    }
+  }
+
+  static Future<bool> checkActiveSubscription() async {
+    if (!isConfigured) return false;
+    try {
+      final customerInfo = await Purchases.getCustomerInfo();
+      return customerInfo.entitlements.all['premium']?.isActive ?? false;
+    } catch (e) {
+      if (kDebugMode) debugPrint('⚠️ [REVENUECAT CHECK FAIL] $e');
       return false;
     }
   }

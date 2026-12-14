@@ -11,6 +11,7 @@ import '../../features/profile/screens/profile_screen.dart';
 import '../../features/settings/screens/settings_screen.dart';
 import '../../features/settings/screens/privacy_policy_screen.dart';
 import '../../features/paywall/screens/paywall_screen.dart';
+import '../widgets/hard_paywall_guard.dart';
 
 final appRouter = GoRouter(
   initialLocation: '/',
@@ -33,7 +34,9 @@ final appRouter = GoRouter(
     ),
     GoRoute(
       path: '/dashboard',
-      builder: (context, state) => const DashboardScreen(),
+      builder: (context, state) => const HardPaywallGuard(
+        child: DashboardScreen(),
+      ),
     ),
     GoRoute(
       path: '/create-goal',
@@ -41,21 +44,29 @@ final appRouter = GoRouter(
     ),
     GoRoute(
       path: '/goals',
-      builder: (context, state) => const GoalsScreen(),
+      builder: (context, state) => const HardPaywallGuard(
+        child: GoalsScreen(),
+      ),
     ),
     GoRoute(
       path: '/goal-detail/:id',
-      builder: (context, state) => GoalDetailScreen(
-        goalId: state.pathParameters['id'] ?? '',
+      builder: (context, state) => HardPaywallGuard(
+        child: GoalDetailScreen(
+          goalId: state.pathParameters['id'] ?? '',
+        ),
       ),
     ),
     GoRoute(
       path: '/profile',
-      builder: (context, state) => const ProfileScreen(),
+      builder: (context, state) => const HardPaywallGuard(
+        child: ProfileScreen(),
+      ),
     ),
     GoRoute(
       path: '/settings',
-      builder: (context, state) => const SettingsScreen(),
+      builder: (context, state) => const HardPaywallGuard(
+        child: SettingsScreen(),
+      ),
     ),
     GoRoute(
       path: '/privacy-policy',

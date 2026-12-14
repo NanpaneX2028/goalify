@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
+import 'package:purchases_flutter/purchases_flutter.dart';
+import 'package:url_launcher/url_launcher.dart';
 import '../../../core/localization/app_strings.dart';
 import '../../../core/services/revenue_cat_service.dart';
 import '../../../core/state/goal_provider.dart';
@@ -19,6 +21,20 @@ class _PaywallScreenState extends State<PaywallScreen> {
   int _selectedPlanIndex = 0;
   bool _isProcessing = false;
 
+  void _openGooglePlaySubscriptions() async {
+    const url = 'https://play.google.com/store/account/subscriptions';
+    try {
+      final Uri uri = Uri.parse(url);
+      if (await canLaunchUrl(uri)) {
+        await launchUrl(uri, mode: LaunchMode.externalApplication);
+      } else {
+        if (mounted) AppToast.showInfo(context, url);
+      }
+    } catch (e) {
+      if (mounted) AppToast.showInfo(context, url);
+    }
+  }
+
   Future<void> _handlePurchase(String userId) async {
     if (_isProcessing) return;
 
@@ -31,11 +47,26 @@ class _PaywallScreenState extends State<PaywallScreen> {
     try {
       await RevenueCatService.init(userId);
       final offerings = await RevenueCatService.getOfferings();
-      final current = offerings?.current;
-      final package = _selectedPlanIndex == 0 ? current?.annual : current?.monthly;
+      final current = offerings?.current ?? (offerings?.all.isNotEmpty == true ? offerings?.all.values.first : null);
+
+      Package? package = _selectedPlanIndex == 0 ? current?.annual : current?.monthly;
+
+      if (package == null && current != null && current.availablePackages.isNotEmpty) {
+        package = current.availablePackages.firstWhere(
+          (p) => _selectedPlanIndex == 0 ? p.packageType == PackageType.annual : p.packageType == PackageType.monthly,
+          orElse: () => current.availablePackages.first,
+        );
+      }
 
       if (package == null) {
-        if (mounted) AppToast.showError(context, AppStrings.purchaseFailedToast(context));
+        if (mounted) {
+          AppToast.showError(
+            context,
+            AppStrings.isEn(context)
+                ? 'No offering active in RevenueCat. Ensure an offering is set to CURRENT in RevenueCat.'
+                : 'Aucune Offre active dans RevenueCat. Vérifiez que votre Offre est définie sur CURRENT dans RevenueCat.',
+          );
+        }
         return;
       }
 
@@ -43,14 +74,36 @@ class _PaywallScreenState extends State<PaywallScreen> {
       if (!mounted) return;
 
       if (success) {
-        context.pop();
-        AppToast.showXp(
-          context,
-          AppStrings.trialActivatedToast(context, _selectedPlanIndex == 0),
-          title: AppStrings.subscriptionActiveTitle(context),
-        );
-      } else {
-        AppToast.showError(context, AppStrings.purchaseFailedToast(context));
+        final goalProvider = context.read<GoalProvider>();
+        await goalProvider.setPremiumStatus(true);
+
+        if (mounted) {
+          if (context.canPop()) {
+            context.pop();
+          } else {
+            context.go('/dashboard');
+          }
+          AppToast.showXp(
+            context,
+            AppStrings.trialActivatedToast(context, _selectedPlanIndex == 0),
+            title: AppStrings.subscriptionActiveTitle(context),
+          );
+        }
+      }
+    } catch (e) {
+      if (mounted) {
+        final errorStr = e.toString();
+        if (errorStr.contains('USER_CANCELED') || errorStr.contains('userCancelled') || errorStr.contains('canceled')) {
+          AppToast.showInfo(
+            context,
+            AppStrings.isEn(context) ? 'Purchase canceled.' : 'Achat annulé.',
+          );
+        } else {
+          AppToast.showError(
+            context,
+            'Erreur d\'achat : $e',
+          );
+        }
       }
     } finally {
       if (mounted) setState(() => _isProcessing = false);
@@ -72,12 +125,21 @@ class _PaywallScreenState extends State<PaywallScreen> {
       if (!mounted) return;
 
       if (restored) {
-        context.pop();
-        AppToast.showXp(
-          context,
-          AppStrings.restoreSuccessToast(context),
-          title: AppStrings.subscriptionActiveTitle(context),
-        );
+        final goalProvider = context.read<GoalProvider>();
+        await goalProvider.setPremiumStatus(true);
+
+        if (mounted) {
+          if (context.canPop()) {
+            context.pop();
+          } else {
+            context.go('/dashboard');
+          }
+          AppToast.showXp(
+            context,
+            AppStrings.restoreSuccessToast(context),
+            title: AppStrings.subscriptionActiveTitle(context),
+          );
+        }
       } else {
         AppToast.showInfo(context, AppStrings.restoreNoneToast(context));
       }
@@ -172,7 +234,23 @@ class _PaywallScreenState extends State<PaywallScreen> {
                               ),
                               child: const Icon(Icons.close_rounded, color: Colors.white, size: 20),
                             ),
-                            onPressed: () => context.pop(),
+                            onPressed: () {
+                              final isPremium = context.read<GoalProvider>().isPremium;
+                              if (isPremium) {
+                                if (context.canPop()) {
+                                  context.pop();
+                                } else {
+                                  context.go('/dashboard');
+                                }
+                              } else {
+                                AppToast.showInfo(
+                                  context,
+                                  AppStrings.isEn(context)
+                                      ? 'Activate your 7-day free trial to unlock Goalify.'
+                                      : 'Activez votre essai gratuit de 7 jours pour débloquer Goalify.',
+                                );
+                              }
+                            },
                           ),
                         ],
                       ),
@@ -264,37 +342,66 @@ class _PaywallScreenState extends State<PaywallScreen> {
 
                           const SizedBox(height: 22),
 
-                          Text(
-                            AppStrings.chooseYourPlan(context),
-                            textAlign: TextAlign.center,
-                            style: AppTextStyles.labelSm.copyWith(
-                              color: Colors.white.withOpacity(0.7),
-                              letterSpacing: 1.5,
-                              fontWeight: FontWeight.bold,
+                          if (goalProvider.isPremium) ...[
+                            Container(
+                              padding: const EdgeInsets.all(20),
+                              decoration: BoxDecoration(
+                                color: AppColors.secondary.withOpacity(0.15),
+                                borderRadius: BorderRadius.circular(20),
+                                border: Border.all(color: AppColors.secondary, width: 2),
+                              ),
+                              child: Column(
+                                children: [
+                                  const Icon(Icons.stars_rounded, color: AppColors.secondary, size: 48),
+                                  const SizedBox(height: 12),
+                                  Text(
+                                    AppStrings.isEn(context) ? 'Goalify Premium Active 💎' : 'Statut Goalify Premium Actif 💎',
+                                    style: AppTextStyles.headlineSm.copyWith(
+                                      color: Colors.white,
+                                      fontWeight: FontWeight.bold,
+                                      fontSize: 18,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 8),
+                                  Text(
+                                    AppStrings.isEn(context)
+                                        ? 'Your subscription is active. You have unlimited access to your AI Mentor and all features.'
+                                        : 'Votre abonnement est actif. Vous bénéficiez de l\'accompagnement illimité du Maître Stratège et de toutes les fonctionnalités.',
+                                    textAlign: TextAlign.center,
+                                    style: AppTextStyles.bodySm.copyWith(color: Colors.white.withOpacity(0.8)),
+                                  ),
+                                ],
+                              ),
                             ),
-                          ),
-
-                          const SizedBox(height: 12),
-
-                          _PaywallOptionCard(
-                            title: AppStrings.annualPlan(context),
-                            price: AppStrings.annualPrice(context),
-                            priceSub: AppStrings.billedAnually(context),
-                            discountBadge: AppStrings.discountBadge(context),
-                            isPopular: true,
-                            isSelected: _selectedPlanIndex == 0,
-                            onTap: () => setState(() => _selectedPlanIndex = 0),
-                          ),
-
-                          const SizedBox(height: 10),
-
-                          _PaywallOptionCard(
-                            title: AppStrings.monthlyPlan(context),
-                            price: AppStrings.monthlyPrice(context),
-                            priceSub: AppStrings.billedMonthly(context),
-                            isSelected: _selectedPlanIndex == 1,
-                            onTap: () => setState(() => _selectedPlanIndex = 1),
-                          ),
+                          ] else ...[
+                            Text(
+                              AppStrings.chooseYourPlan(context),
+                              textAlign: TextAlign.center,
+                              style: AppTextStyles.labelSm.copyWith(
+                                color: Colors.white.withOpacity(0.7),
+                                letterSpacing: 1.5,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                            const SizedBox(height: 12),
+                            _PaywallOptionCard(
+                              title: AppStrings.annualPlan(context),
+                              price: AppStrings.annualPrice(context),
+                              priceSub: AppStrings.billedAnually(context),
+                              discountBadge: AppStrings.discountBadge(context),
+                              isPopular: true,
+                              isSelected: _selectedPlanIndex == 0,
+                              onTap: () => setState(() => _selectedPlanIndex = 0),
+                            ),
+                            const SizedBox(height: 10),
+                            _PaywallOptionCard(
+                              title: AppStrings.monthlyPlan(context),
+                              price: AppStrings.monthlyPrice(context),
+                              priceSub: AppStrings.billedMonthly(context),
+                              isSelected: _selectedPlanIndex == 1,
+                              onTap: () => setState(() => _selectedPlanIndex = 1),
+                            ),
+                          ],
 
                           const SizedBox(height: 16),
                         ],
@@ -310,59 +417,88 @@ class _PaywallScreenState extends State<PaywallScreen> {
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              const Icon(Icons.card_giftcard_rounded, color: AppColors.secondary, size: 16),
-                              const SizedBox(width: 6),
-                              Flexible(
-                                child: Text(
-                                  AppStrings.freeTrialBanner(context),
-                                  overflow: TextOverflow.ellipsis,
-                                  style: AppTextStyles.bodySm.copyWith(
-                                    color: Colors.white,
-                                    fontWeight: FontWeight.bold,
-                                    fontSize: 12,
-                                  ),
+                          if (goalProvider.isPremium)
+                            SizedBox(
+                              width: double.infinity,
+                              height: 48,
+                              child: ElevatedButton.icon(
+                                style: ElevatedButton.styleFrom(
+                                  backgroundColor: AppColors.secondary,
+                                  foregroundColor: Colors.black,
+                                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                                  elevation: 0,
+                                ),
+                                onPressed: _openGooglePlaySubscriptions,
+                                icon: const Icon(Icons.open_in_new_rounded, size: 18),
+                                label: Text(
+                                  AppStrings.isEn(context) ? 'Manage Subscription on Google Play' : 'Gérer mon abonnement sur Google Play',
+                                  style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
                                 ),
                               ),
-                            ],
-                          ),
-
-                          const SizedBox(height: 10),
-
-                          SizedBox(
-                            width: double.infinity,
-                            height: 48,
-                            child: ElevatedButton(
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: AppColors.secondary,
-                                foregroundColor: Colors.black,
-                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-                                elevation: 0,
-                              ),
-                              onPressed: _isProcessing ? null : () => _handlePurchase(user.id),
-                              child: _isProcessing
-                                  ? const SizedBox(
-                                      width: 22,
-                                      height: 22,
-                                      child: CircularProgressIndicator(
-                                        color: Colors.black,
-                                        strokeWidth: 2,
-                                      ),
-                                    )
-                                  : Text(
-                                      AppStrings.activateFreeTrial(
-                                        context,
-                                        _selectedPlanIndex == 0
-                                            ? AppStrings.annualPriceShort(context)
-                                            : AppStrings.monthlyPriceShort(context),
-                                      ),
-                                      textAlign: TextAlign.center,
-                                      style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
+                            )
+                          else ...[
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Icon(
+                                  _selectedPlanIndex == 0 ? Icons.card_giftcard_rounded : Icons.bolt_rounded,
+                                  color: AppColors.secondary,
+                                  size: 16,
+                                ),
+                                const SizedBox(width: 6),
+                                Flexible(
+                                  child: Text(
+                                    _selectedPlanIndex == 0
+                                        ? AppStrings.freeTrialBanner(context)
+                                        : (AppStrings.isEn(context)
+                                            ? 'No commitment • Cancel anytime'
+                                            : 'Sans engagement • Annulable à tout moment'),
+                                    overflow: TextOverflow.ellipsis,
+                                    style: AppTextStyles.bodySm.copyWith(
+                                      color: Colors.white,
+                                      fontWeight: FontWeight.bold,
+                                      fontSize: 12,
                                     ),
+                                  ),
+                                ),
+                              ],
                             ),
-                          ),
+                            const SizedBox(height: 10),
+                            SizedBox(
+                              width: double.infinity,
+                              height: 48,
+                              child: ElevatedButton(
+                                style: ElevatedButton.styleFrom(
+                                  backgroundColor: AppColors.secondary,
+                                  foregroundColor: Colors.black,
+                                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                                  elevation: 0,
+                                ),
+                                onPressed: _isProcessing ? null : () => _handlePurchase(user.id),
+                                child: _isProcessing
+                                    ? const SizedBox(
+                                        width: 22,
+                                        height: 22,
+                                        child: CircularProgressIndicator(
+                                          color: Colors.black,
+                                          strokeWidth: 2,
+                                        ),
+                                      )
+                                    : Text(
+                                        _selectedPlanIndex == 0
+                                            ? AppStrings.activateFreeTrial(
+                                                context,
+                                                AppStrings.annualPriceShort(context),
+                                              )
+                                            : (AppStrings.isEn(context)
+                                                ? 'Subscribe Monthly (${AppStrings.monthlyPriceShort(context)})'
+                                                : 'S\'abonner au plan mensuel (${AppStrings.monthlyPriceShort(context)})'),
+                                        textAlign: TextAlign.center,
+                                        style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
+                                      ),
+                              ),
+                            ),
+                          ],
 
                           const SizedBox(height: 6),
 

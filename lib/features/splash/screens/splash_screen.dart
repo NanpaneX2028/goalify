@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:provider/provider.dart';
 import '../../../core/localization/app_strings.dart';
 import '../../../core/services/storage_service.dart';
+import '../../../core/state/goal_provider.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text_styles.dart';
 
@@ -68,13 +70,22 @@ class _SplashScreenState extends State<SplashScreen>
     await _progressController.forward();
     await Future.delayed(const Duration(milliseconds: 400));
 
-    if (mounted) {
-      final storage = await StorageService.init();
-      if (storage.hasAuthToken) {
+    if (!mounted) return;
+    final storage = await StorageService.init();
+    if (!mounted) return;
+
+    if (storage.hasAuthToken) {
+      final goalProvider = context.read<GoalProvider>();
+      await goalProvider.syncPremiumWithRevenueCat();
+      if (!mounted) return;
+
+      if (goalProvider.isPremium) {
         context.go('/dashboard');
       } else {
-        context.go('/onboarding');
+        context.go('/paywall');
       }
+    } else {
+      context.go('/onboarding');
     }
   }
 

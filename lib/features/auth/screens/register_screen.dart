@@ -60,7 +60,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
             context,
             AppStrings.registerSuccessToast(context, result.user.name),
           );
-          context.go('/dashboard');
+          context.go('/create-goal');
         }
       }
     } catch (e) {
@@ -105,7 +105,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       ],
                     ),
                     child: Image.asset(
-                      'Assets/Logo G orbital aux teintes violettes.png',
+                      'Assets/Nouveau Logo.png',
                       fit: BoxFit.contain,
                     ),
                   ),

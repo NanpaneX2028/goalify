@@ -101,7 +101,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       ],
                     ),
                     child: Image.asset(
-                      'Assets/Logo G orbital aux teintes violettes.png',
+                      'Assets/Nouveau Logo.png',
                       fit: BoxFit.contain,
                     ),
                   ),

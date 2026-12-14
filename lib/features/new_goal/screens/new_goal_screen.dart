@@ -22,6 +22,7 @@ class NewGoalScreen extends StatefulWidget {
 class _NewGoalScreenState extends State<NewGoalScreen> {
   final _inputController = TextEditingController();
   final _scrollController = ScrollController();
+  final _focusNode = FocusNode();
   final _aiService = AiService();
 
   final List<ChatMessage> _messages = [];
@@ -33,6 +34,13 @@ class _NewGoalScreenState extends State<NewGoalScreen> {
   @override
   void initState() {
     super.initState();
+    _focusNode.addListener(() {
+      if (_focusNode.hasFocus) {
+        Future.delayed(const Duration(milliseconds: 250), () {
+          _scrollToBottom();
+        });
+      }
+    });
     _startConversation();
   }
 
@@ -40,6 +48,7 @@ class _NewGoalScreenState extends State<NewGoalScreen> {
   void dispose() {
     _inputController.dispose();
     _scrollController.dispose();
+    _focusNode.dispose();
     super.dispose();
   }
 
@@ -128,16 +137,6 @@ class _NewGoalScreenState extends State<NewGoalScreen> {
           _smartResult = result;
         });
         _scrollToBottom();
-
-        // 🚀 NOUVEAU COMPTE : Affichage automatique du Paywall dès la première reformulation
-        final goalProvider = context.read<GoalProvider>();
-        if (goalProvider.isFirstGoalCreation) {
-          await goalProvider.setGoalFromSmartResult(result);
-          await goalProvider.markFirstGoalCreated();
-          if (mounted) {
-            context.push('/paywall');
-          }
-        }
       }
     } catch (e) {
       if (mounted) {
@@ -150,11 +149,20 @@ class _NewGoalScreenState extends State<NewGoalScreen> {
   void _validateGoal() async {
     if (_smartResult == null) return;
     final goalProvider = context.read<GoalProvider>();
+    final bool isNewUser = goalProvider.isFirstGoalCreation;
+
     await goalProvider.setGoalFromSmartResult(_smartResult!);
 
     if (mounted) {
-      AppToast.showXp(context, AppStrings.smartSavedToast(context));
-      context.go('/dashboard');
+      if (isNewUser) {
+        await goalProvider.markFirstGoalCreated();
+        if (mounted) {
+          context.push('/paywall');
+        }
+      } else {
+        AppToast.showXp(context, AppStrings.smartSavedToast(context));
+        context.go('/dashboard');
+      }
     }
   }
 
@@ -323,12 +331,14 @@ class _NewGoalScreenState extends State<NewGoalScreen> {
   }
 
   Widget _buildInputBar() {
+    final bottomInset = MediaQuery.of(context).padding.bottom;
+
     return Container(
       padding: EdgeInsets.fromLTRB(
         16,
         12,
         16,
-        12 + MediaQuery.of(context).viewInsets.bottom,
+        12 + bottomInset,
       ),
       decoration: BoxDecoration(
         color: context.cardColor,
@@ -365,6 +375,7 @@ class _NewGoalScreenState extends State<NewGoalScreen> {
               Expanded(
                 child: TextField(
                   controller: _inputController,
+                  focusNode: _focusNode,
                   enabled: !_isLoading && !_showSmartResult,
                   style: AppTextStyles.bodyMd.copyWith(
                     color: context.textColor,

@@ -29,10 +29,17 @@ void main() async {
     DeviceOrientation.portraitUp,
   ]);
 
+  // Activer le mode Edge-to-Edge pour supprimer la bande noire en bas sur Android (ex: Samsung S22+)
+  await SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
+
   SystemChrome.setSystemUIOverlayStyle(
     const SystemUiOverlayStyle(
       statusBarColor: Colors.transparent,
-      statusBarIconBrightness: Brightness.light,
+      statusBarIconBrightness: Brightness.dark,
+      statusBarBrightness: Brightness.light,
+      systemNavigationBarColor: Colors.transparent,
+      systemNavigationBarDividerColor: Colors.transparent,
+      systemNavigationBarIconBrightness: Brightness.dark,
     ),
   );
 
@@ -55,30 +62,48 @@ class GoalifyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return Consumer2<ThemeProvider, LocaleProvider>(
       builder: (context, themeProvider, localeProvider, child) {
-        return MaterialApp.router(
-          title: 'Goalify',
-          debugShowCheckedModeBanner: false,
-          routerConfig: appRouter,
-          locale: localeProvider.getLocale(context),
-          themeMode: themeProvider.themeMode, // S'adapte au système par défaut
-          theme: ThemeData(
-            useMaterial3: true,
-            brightness: Brightness.light,
-            colorScheme: ColorScheme.fromSeed(
-              seedColor: AppColors.primary,
+        final Brightness platformBrightness = MediaQuery.platformBrightnessOf(context);
+        final bool isDark = themeProvider.themeMode == ThemeMode.dark ||
+            (themeProvider.themeMode == ThemeMode.system &&
+                platformBrightness == Brightness.dark);
+
+        final overlayStyle = SystemUiOverlayStyle(
+          statusBarColor: Colors.transparent,
+          statusBarIconBrightness: isDark ? Brightness.light : Brightness.dark,
+          statusBarBrightness: isDark ? Brightness.dark : Brightness.light,
+          systemNavigationBarColor: Colors.transparent,
+          systemNavigationBarDividerColor: Colors.transparent,
+          systemNavigationBarIconBrightness: isDark ? Brightness.light : Brightness.dark,
+          systemNavigationBarContrastEnforced: false,
+        );
+
+        return AnnotatedRegion<SystemUiOverlayStyle>(
+          value: overlayStyle,
+          child: MaterialApp.router(
+            title: 'Goalify',
+            debugShowCheckedModeBanner: false,
+            routerConfig: appRouter,
+            locale: localeProvider.getLocale(context),
+            themeMode: themeProvider.themeMode,
+            theme: ThemeData(
+              useMaterial3: true,
               brightness: Brightness.light,
+              colorScheme: ColorScheme.fromSeed(
+                seedColor: AppColors.primary,
+                brightness: Brightness.light,
+              ),
+              scaffoldBackgroundColor: AppColors.background,
             ),
-            scaffoldBackgroundColor: AppColors.background,
-          ),
-          darkTheme: ThemeData(
-            useMaterial3: true,
-            brightness: Brightness.dark,
-            colorScheme: ColorScheme.fromSeed(
-              seedColor: AppColors.primary,
+            darkTheme: ThemeData(
+              useMaterial3: true,
               brightness: Brightness.dark,
-              surface: const Color(0xFF1E293B),
+              colorScheme: ColorScheme.fromSeed(
+                seedColor: AppColors.primary,
+                brightness: Brightness.dark,
+                surface: const Color(0xFF1E293B),
+              ),
+              scaffoldBackgroundColor: const Color(0xFF0F172A),
             ),
-            scaffoldBackgroundColor: const Color(0xFF0F172A),
           ),
         );
       },

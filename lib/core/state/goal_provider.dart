@@ -4,6 +4,7 @@ import '../../features/new_goal/models/chat_message.dart';
 import '../services/auth_client_service.dart';
 import '../services/goal_client_service.dart';
 import '../services/notification_service.dart';
+import '../services/revenue_cat_service.dart';
 import '../services/storage_service.dart';
 import '../services/user_client_service.dart';
 
@@ -35,11 +36,34 @@ class GoalProvider extends ChangeNotifier {
 
   // ── GETTERS ──────────────────────────────────────────
   UserProfile get user => _user;
+  bool get isPremium => _user.isPremium;
   MainGoal get mainGoal => _mainGoal;
   List<MainGoal> get allGoals => _allGoals;
   List<JourneyStep> get journeySteps => _journeySteps;
   Map<String, int> get activityHistory => _storageService.loadActivityHistory();
   bool get isFirstGoalCreation => _storageService.isFirstGoalCreation();
+
+  Future<void> setPremiumStatus(bool isPremium) async {
+    _user = _user.copyWith(isPremium: isPremium);
+    await _saveUserProfileAndSync();
+    notifyListeners();
+  }
+
+  Future<void> syncPremiumWithRevenueCat() async {
+    if (RevenueCatService.isConfigured) {
+      try {
+        await RevenueCatService.init(_user.id);
+        final isActive = await RevenueCatService.checkActiveSubscription();
+        if (_user.isPremium != isActive) {
+          _user = _user.copyWith(isPremium: isActive);
+          await _saveUserProfileAndSync();
+          notifyListeners();
+        }
+      } catch (e) {
+        debugPrint('⚠️ [REVENUECAT SYNC FAIL] $e');
+      }
+    }
+  }
 
   Future<void> markFirstGoalCreated() async {
     await _storageService.setFirstGoalCreationFlag(false);
@@ -87,7 +111,6 @@ class GoalProvider extends ChangeNotifier {
 
   Future<void> onUserAuthenticated(UserProfile authenticatedUser, {bool isNewUser = false}) async {
     if (isNewUser) {
-      await _storageService.clearUserSession();
       await _storageService.setFirstGoalCreationFlag(true);
       _user = authenticatedUser.copyWith(streakDays: 0, bestStreakDays: 0);
       _allGoals = [];

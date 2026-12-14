@@ -22,7 +22,7 @@ subprojects {
         ) {
             val android = project.extensions.findByName("android") as? com.android.build.gradle.BaseExtension
             android?.apply {
-                compileSdkVersion(35)
+                compileSdkVersion(36)
                 buildToolsVersion("35.0.0")
             }
         }

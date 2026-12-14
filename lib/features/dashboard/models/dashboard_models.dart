@@ -10,6 +10,7 @@ class UserProfile {
   final int xpPoints;       // ⭐ points d'expérience
   final String adnProfileTitle;
   final String adnProfileDescription;
+  final bool isPremium;     // 💎 Statut d'abonnement Hard Paywall
 
   const UserProfile({
     this.id = '',
@@ -20,6 +21,7 @@ class UserProfile {
     required this.xpPoints,
     this.adnProfileTitle = 'Le Sprinter Ambitieux',
     this.adnProfileDescription = 'Tu excelles sur les défis courts et intenses. Ton pic d\'efficacité est atteint le matin.',
+    this.isPremium = false,
   });
 
   int get xpInCurrentLevel => xpPoints % 100;
@@ -36,6 +38,7 @@ class UserProfile {
       xpPoints: json['xpPoints'] as int? ?? json['xp_points'] as int? ?? 50,
       adnProfileTitle: json['adnProfileTitle'] as String? ?? 'Élève Goalify',
       adnProfileDescription: json['adnProfileDescription'] as String? ?? '',
+      isPremium: json['isPremium'] as bool? ?? json['is_premium'] as bool? ?? false,
     );
   }
 
@@ -48,6 +51,7 @@ class UserProfile {
         'xpPoints': xpPoints,
         'adnProfileTitle': adnProfileTitle,
         'adnProfileDescription': adnProfileDescription,
+        'isPremium': isPremium,
       };
 
   UserProfile copyWith({
@@ -59,6 +63,7 @@ class UserProfile {
     int? xpPoints,
     String? adnProfileTitle,
     String? adnProfileDescription,
+    bool? isPremium,
   }) {
     return UserProfile(
       id: id ?? this.id,
@@ -69,6 +74,7 @@ class UserProfile {
       xpPoints: xpPoints ?? this.xpPoints,
       adnProfileTitle: adnProfileTitle ?? this.adnProfileTitle,
       adnProfileDescription: adnProfileDescription ?? this.adnProfileDescription,
+      isPremium: isPremium ?? this.isPremium,
     );
   }
 }
