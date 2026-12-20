@@ -7,6 +7,7 @@ import '../../../core/services/storage_service.dart';
 import '../../../core/state/goal_provider.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text_styles.dart';
+import '../../../core/utils/security_utils.dart';
 import '../../../core/widgets/app_toast.dart';
 
 class LoginScreen extends StatefulWidget {
@@ -37,8 +38,9 @@ class _LoginScreenState extends State<LoginScreen> {
     setState(() => _isLoading = true);
 
     try {
+      final cleanEmail = SecurityUtils.sanitizeInput(_emailController.text);
       final result = await AuthClientService.login(
-        _emailController.text,
+        cleanEmail,
         _passwordController.text,
         isEn: AppStrings.isEnRead(context),
       );
@@ -101,7 +103,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       ],
                     ),
                     child: Image.asset(
-                      'Assets/Nouveau Logo.png',
+                      'Assets/ICON_2.png',
                       fit: BoxFit.contain,
                     ),
                   ),

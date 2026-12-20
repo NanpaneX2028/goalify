@@ -10,7 +10,7 @@ Bienvenue sur **Goalify** ! La protection de vos données personnelles et de vot
 
 Le responsable du traitement de vos données personnelles est l'équipe d'édition de l'application **Goalify**.
 Pour toute question concernant vos données ou pour exercer vos droits, vous pouvez nous contacter à :
-📩 **E-mail de contact DPO / Protection des Données** : `privacy@goalify.app`
+📩 **E-mail de contact DPO / Protection des Données** : `goalifysmart@gmail.com`
 
 ---
 
@@ -76,7 +76,7 @@ Conformément au Règlement Général sur la Protection des Données (RGPD) et a
 * **Droit à l'effacement ("Droit à l'oubli")** : Demander la suppression définitive de votre compte et de toutes vos données associées de nos serveurs.
 * **Droit de portabilité** : Récupérer vos données dans un format structuré et lisible.
 
-Pour exercer l'un de ces droits, envoyez simplement un e-mail à **`privacy@goalify.app`**. Votre demande sera traitée sous un délai maximum de 48 heures.
+Pour exercer l'un de ces droits, envoyez simplement un e-mail à **`goalifysmart@gmail.com`**. Votre demande sera traitée sous un délai maximum de 48 heures.
 
 ---
 
@@ -95,5 +95,5 @@ Nous pouvons mettre à jour la présente Politique de Confidentialité pour refl
 ## 10. Contact
 
 Pour toute question ou préoccupation concernant cette Politique de Confidentialité :
-📧 **E-mail** : `privacy@goalify.app`  
+📧 **E-mail** : `goalifysmart@gmail.com`  
 🌐 **Site Web** : `https://goalify-production.up.railway.app`

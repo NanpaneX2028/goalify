@@ -4,6 +4,7 @@ import 'package:http/http.dart' as http;
 import '../../../core/config/app_config.dart';
 import '../../../core/services/auth_client_service.dart';
 import '../../../core/services/storage_service.dart';
+import '../../../core/utils/security_utils.dart';
 import '../models/chat_message.dart';
 
 class AiService {
@@ -69,9 +70,11 @@ class AiService {
 
   // ── 1. Obtenir la prochaine question du mentor ────────────────────────
   Future<String> getNextQuestion(String userMessage, {String language = 'fr'}) async {
+    final cleanMessage = SecurityUtils.sanitizePrompt(userMessage);
+
     _conversationHistory.add({
       'role': 'user',
-      'content': userMessage,
+      'content': cleanMessage,
     });
 
     try {
@@ -100,13 +103,14 @@ class AiService {
   // ── 2. Reformulate SMART Goal (Minimum 8 Jalons Bilingue) ─────────────
   Future<SmartGoalResult> reformulateSMART(String rawGoal, {String language = 'fr'}) async {
     final bool isEn = language == 'en';
+    final cleanGoal = SecurityUtils.sanitizePrompt(rawGoal);
 
     try {
       final response = await _authenticatedPost(
         '/ai/reformulate-smart',
         {
           'messages': _conversationHistory,
-          'rawGoal': rawGoal,
+          'rawGoal': cleanGoal,
           'language': language,
         },
         timeout: const Duration(seconds: 15),

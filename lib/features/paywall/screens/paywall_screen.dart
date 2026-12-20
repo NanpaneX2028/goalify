@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import 'package:purchases_flutter/purchases_flutter.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../../core/localization/app_strings.dart';
+import '../../../core/services/notification_service.dart';
 import '../../../core/services/revenue_cat_service.dart';
 import '../../../core/state/goal_provider.dart';
 import '../../../core/theme/app_colors.dart';
@@ -38,6 +39,8 @@ class _PaywallScreenState extends State<PaywallScreen> {
   Future<void> _handlePurchase(String userId) async {
     if (_isProcessing) return;
 
+    final isEnLang = AppStrings.isEnRead(context);
+
     if (!RevenueCatService.isConfigured) {
       AppToast.showError(context, AppStrings.paymentsNotConfiguredToast(context));
       return;
@@ -62,7 +65,7 @@ class _PaywallScreenState extends State<PaywallScreen> {
         if (mounted) {
           AppToast.showError(
             context,
-            AppStrings.isEn(context)
+            AppStrings.isEnRead(context)
                 ? 'No offering active in RevenueCat. Ensure an offering is set to CURRENT in RevenueCat.'
                 : 'Aucune Offre active dans RevenueCat. Vérifiez que votre Offre est définie sur CURRENT dans RevenueCat.',
           );
@@ -76,6 +79,9 @@ class _PaywallScreenState extends State<PaywallScreen> {
       if (success) {
         final goalProvider = context.read<GoalProvider>();
         await goalProvider.setPremiumStatus(true);
+        if (_selectedPlanIndex == 0) {
+          NotificationService.scheduleTrialEndingReminder(isEn: isEnLang);
+        }
 
         if (mounted) {
           if (context.canPop()) {
@@ -96,7 +102,7 @@ class _PaywallScreenState extends State<PaywallScreen> {
         if (errorStr.contains('USER_CANCELED') || errorStr.contains('userCancelled') || errorStr.contains('canceled')) {
           AppToast.showInfo(
             context,
-            AppStrings.isEn(context) ? 'Purchase canceled.' : 'Achat annulé.',
+            AppStrings.isEnRead(context) ? 'Purchase canceled.' : 'Achat annulé.',
           );
         } else {
           AppToast.showError(
@@ -235,20 +241,10 @@ class _PaywallScreenState extends State<PaywallScreen> {
                               child: const Icon(Icons.close_rounded, color: Colors.white, size: 20),
                             ),
                             onPressed: () {
-                              final isPremium = context.read<GoalProvider>().isPremium;
-                              if (isPremium) {
-                                if (context.canPop()) {
-                                  context.pop();
-                                } else {
-                                  context.go('/dashboard');
-                                }
+                              if (context.canPop()) {
+                                context.pop();
                               } else {
-                                AppToast.showInfo(
-                                  context,
-                                  AppStrings.isEn(context)
-                                      ? 'Activate your 7-day free trial to unlock Goalify.'
-                                      : 'Activez votre essai gratuit de 7 jours pour débloquer Goalify.',
-                                );
+                                context.go('/dashboard');
                               }
                             },
                           ),
@@ -516,13 +512,22 @@ class _PaywallScreenState extends State<PaywallScreen> {
                                 child: Text(AppStrings.restorePurchases(context), style: TextStyle(color: Colors.white.withOpacity(0.6), fontSize: 11)),
                               ),
                               TextButton(
+                                onPressed: () => context.push('/terms-of-service'),
+                                style: TextButton.styleFrom(
+                                  padding: EdgeInsets.zero,
+                                  minimumSize: Size.zero,
+                                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                ),
+                                child: Text(AppStrings.isEn(context) ? 'Terms' : 'CGU', style: TextStyle(color: Colors.white.withOpacity(0.6), fontSize: 11)),
+                              ),
+                              TextButton(
                                 onPressed: () => context.push('/privacy-policy'),
                                 style: TextButton.styleFrom(
                                   padding: EdgeInsets.zero,
                                   minimumSize: Size.zero,
                                   tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                                 ),
-                                child: Text(AppStrings.termsPrivacy(context), style: TextStyle(color: Colors.white.withOpacity(0.6), fontSize: 11)),
+                                child: Text(AppStrings.isEn(context) ? 'Privacy' : 'Confidentialité', style: TextStyle(color: Colors.white.withOpacity(0.6), fontSize: 11)),
                               ),
                             ],
                           ),

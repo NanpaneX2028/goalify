@@ -337,8 +337,8 @@ class AppStrings {
   static String privacySec5Title(BuildContext context) =>
       isEn(context) ? '5. Your Rights (GDPR)' : '5. Vos Droits (RGPD)';
   static String privacySec5Body(BuildContext context) => isEn(context)
-      ? 'You have the right to access, rectify, export, and permanently delete your data ("Right to be forgotten"). To exercise your rights, contact: privacy@goalify.app.'
-      : 'Vous disposez d\'un droit d\'accès, de rectification, de portabilité et de suppression définitive de vos données ("Droit à l\'oubli"). Pour exercer vos droits, contactez : privacy@goalify.app.';
+      ? 'You have the right to access, rectify, export, and permanently delete your data ("Right to be forgotten"). To exercise your rights, contact: goalifysmart@gmail.com.'
+      : 'Vous disposez d\'un droit d\'accès, de rectification, de portabilité et de suppression définitive de vos données ("Droit à l\'oubli"). Pour exercer vos droits, contactez : goalifysmart@gmail.com.';
   static String privacyFooter(BuildContext context) => isEn(context)
       ? 'Last updated: December 1, 2026\nGoalify Inc. • All rights reserved'
       : 'Dernière mise à jour : 1er Décembre 2026\nGoalify Inc. • Tous droits réservés';

@@ -7,6 +7,7 @@ import '../../../core/services/storage_service.dart';
 import '../../../core/state/goal_provider.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text_styles.dart';
+import '../../../core/utils/security_utils.dart';
 import '../../../core/widgets/app_toast.dart';
 
 class RegisterScreen extends StatefulWidget {
@@ -39,9 +40,12 @@ class _RegisterScreenState extends State<RegisterScreen> {
     setState(() => _isLoading = true);
 
     try {
+      final cleanName = SecurityUtils.sanitizeInput(_nameController.text);
+      final cleanEmail = SecurityUtils.sanitizeInput(_emailController.text);
+
       final result = await AuthClientService.register(
-        _nameController.text,
-        _emailController.text,
+        cleanName,
+        cleanEmail,
         _passwordController.text,
         isEn: AppStrings.isEnRead(context),
       );
@@ -105,7 +109,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       ],
                     ),
                     child: Image.asset(
-                      'Assets/Nouveau Logo.png',
+                      'Assets/ICON_2.png',
                       fit: BoxFit.contain,
                     ),
                   ),
@@ -187,9 +191,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
                     ),
                     validator: (val) {
-                      if (val == null || val.isEmpty) return createPasswordMsg;
-                      if (val.length < 8) return minPasswordMsg;
-                      return null;
+                      return SecurityUtils.validatePassword(val, isEn: AppStrings.isEnRead(context));
                     },
                   ),
 

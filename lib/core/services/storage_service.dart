@@ -16,6 +16,9 @@ class StorageService {
   static const String _themeModeKey = 'theme_mode_setting';
   static const String _languageKey = 'language_code_setting';
   static const String _isFirstGoalCreationKey = 'is_first_goal_creation_flag';
+  static const String _reminderHourKey = 'reminder_hour_setting';
+  static const String _reminderMinuteKey = 'reminder_minute_setting';
+  static const String _reminderFrequencyKey = 'reminder_frequency_setting';
 
   static const FlutterSecureStorage _secureStorage = FlutterSecureStorage(
     aOptions: AndroidOptions(encryptedSharedPreferences: true),
@@ -53,6 +56,20 @@ class StorageService {
 
     _instance = StorageService(prefs);
     return _instance!;
+  }
+
+  // ── REMINDER PREFERENCES ──────────────────────────────
+  int loadReminderHour() => _prefs.getInt(_reminderHourKey) ?? 20;
+  int loadReminderMinute() => _prefs.getInt(_reminderMinuteKey) ?? 0;
+  String loadReminderFrequency() => _prefs.getString(_reminderFrequencyKey) ?? 'daily';
+
+  Future<void> saveReminderTime(int hour, int minute) async {
+    await _prefs.setInt(_reminderHourKey, hour);
+    await _prefs.setInt(_reminderMinuteKey, minute);
+  }
+
+  Future<void> saveReminderFrequency(String frequency) async {
+    await _prefs.setString(_reminderFrequencyKey, frequency);
   }
 
   // ── LANGUAGE CODE ────────────────────────────────────

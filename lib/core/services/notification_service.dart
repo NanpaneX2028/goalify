@@ -1,8 +1,10 @@
-import 'package:flutter/foundation.dart';
-import 'package:flutter/services.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:permission_handler/permission_handler.dart';
 import 'package:timezone/data/latest_all.dart' as tz;
 import 'package:timezone/timezone.dart' as tz;
+import '../localization/app_strings.dart';
+import '../theme/app_colors.dart';
 
 class NotificationService {
   static final FlutterLocalNotificationsPlugin _notificationsPlugin =
@@ -48,61 +50,218 @@ class NotificationService {
     }
   }
 
-  /// Helper pour charger l'image d'asset de la mascotte sous forme de Bitmap Android
-  static Future<ByteArrayAndroidBitmap?> _getBitmapFromAsset(String assetPath) async {
+  /// 🔔 Vérification et gestion intelligente de la permission avec redirection vers les réglages
+  static Future<bool> ensureNotificationPermissionWithSettingsRedirect(
+    BuildContext context, {
+    bool isEn = false,
+  }) async {
     try {
-      final ByteData byteData = await rootBundle.load(assetPath);
-      return ByteArrayAndroidBitmap(byteData.buffer.asUint8List());
+      var status = await Permission.notification.status;
+
+      if (status.isGranted) {
+        return true;
+      }
+
+      // Demande de permission
+      status = await Permission.notification.request();
+
+      if (status.isGranted) {
+        return true;
+      }
+
+      // Si refusée ou refusée définitivement : Proposer d'ouvrir les paramètres du téléphone
+      if (context.mounted) {
+        showDialog(
+          context: context,
+          builder: (ctx) => AlertDialog(
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+            backgroundColor: ctx.cardColor,
+            title: Row(
+              children: [
+                const Icon(Icons.notifications_active_rounded, color: Color(0xFFF97316), size: 22),
+                const SizedBox(width: 8),
+                Text(
+                  isEn ? 'Notifications Disabled' : 'Notifications Désactivées',
+                  style: TextStyle(color: ctx.textColor, fontWeight: FontWeight.bold, fontSize: 16),
+                ),
+              ],
+            ),
+            content: Text(
+              isEn
+                  ? 'Notifications are required for streak reminders, morning focus, and free trial alerts. Please enable them in system settings.'
+                  : 'Les notifications sont nécessaires pour vos rappels de série, le focus matinal et la fin d\'essai offert. Veuillez les autoriser dans les paramètres.',
+              style: TextStyle(color: ctx.subtitleColor, fontSize: 13, height: 1.4),
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(ctx),
+                child: Text(AppStrings.cancel(ctx)),
+              ),
+              ElevatedButton.icon(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColors.secondary,
+                  foregroundColor: Colors.black,
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                ),
+                onPressed: () async {
+                  Navigator.pop(ctx);
+                  await openAppSettings();
+                },
+                icon: const Icon(Icons.settings_rounded, size: 16),
+                label: Text(
+                  isEn ? 'Open Settings' : 'Ouvrir les Paramètres',
+                  style: const TextStyle(fontWeight: FontWeight.bold),
+                ),
+              ),
+            ],
+          ),
+        );
+      }
+      return false;
     } catch (e) {
-      debugPrint('⚠️ [NOTIFICATION ASSET FAIL] Impossible de charger $assetPath: $e');
-      return null;
+      debugPrint('⚠️ [NOTIFICATION PERMISSION ERROR] $e');
+      return false;
     }
   }
 
-  // 1. Rappel Quotidien de Maintien de la Série (🔥 20h00)
+  /// Utilise un DrawableResourceAndroidBitmap (référence de ressource Android
+  /// légère) au lieu d'un ByteArrayAndroidBitmap afin d'éviter le crash
+  /// TransactionTooLargeException dans le PendingIntent lors du zonedSchedule.
+  static DrawableResourceAndroidBitmap _drawableIcon(String resourceName) =>
+      DrawableResourceAndroidBitmap(resourceName);
+
+  /// Choisit automatiquement exactAllowWhileIdle si l'autorisation d'alarmes
+  /// exactes est accordée (Android 12+/14+), sinon bascule proprement sur
+  /// inexactAllowWhileIdle (compatible Play Store sans USE_EXACT_ALARM).
+  static Future<AndroidScheduleMode> _getScheduleMode() async {
+    try {
+      final androidImpl = _notificationsPlugin
+          .resolvePlatformSpecificImplementation<
+              AndroidFlutterLocalNotificationsPlugin>();
+      if (androidImpl != null) {
+        final canExact = await androidImpl.canScheduleExactNotifications();
+        if (canExact == true) {
+          return AndroidScheduleMode.exactAllowWhileIdle;
+        }
+        return AndroidScheduleMode.inexactAllowWhileIdle;
+      }
+    } catch (e) {
+      debugPrint('⚠️ [EXACT ALARM CHECK FAIL] $e');
+    }
+    return AndroidScheduleMode.inexactAllowWhileIdle;
+  }
+
+  static Future<void> _zonedScheduleWithFallback({
+    required int id,
+    required String title,
+    required String body,
+    required tz.TZDateTime scheduledDate,
+    required NotificationDetails notificationDetails,
+    DateTimeComponents? matchDateTimeComponents,
+  }) async {
+    final mode = await _getScheduleMode();
+    try {
+      await _notificationsPlugin.zonedSchedule(
+        id,
+        title,
+        body,
+        scheduledDate,
+        notificationDetails,
+        androidScheduleMode: mode,
+        uiLocalNotificationDateInterpretation:
+            UILocalNotificationDateInterpretation.absoluteTime,
+        matchDateTimeComponents: matchDateTimeComponents,
+      );
+    } on Exception catch (e) {
+      if (mode != AndroidScheduleMode.inexactAllowWhileIdle &&
+          e.toString().contains('exact_alarms_not_permitted')) {
+        await _notificationsPlugin.zonedSchedule(
+          id,
+          title,
+          body,
+          scheduledDate,
+          notificationDetails,
+          androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+          uiLocalNotificationDateInterpretation:
+              UILocalNotificationDateInterpretation.absoluteTime,
+          matchDateTimeComponents: matchDateTimeComponents,
+        );
+      } else {
+        rethrow;
+      }
+    }
+  }
+
+  // 1. Rappel de Maintien de la Série avec Heure et Fréquence Personnalisées
   static Future<void> scheduleDailyStreakReminder({
     int streakDays = 1,
     int hour = 20,
     int minute = 0,
+    String frequency = 'daily', // 'daily' ou 'every_two_days'
     bool isEn = false,
   }) async {
     try {
-      final assetPath = isEn
-          ? 'Assets/Streak_eng.png'
-          : 'Assets/goalify_notification_streak.png';
-      final streakBitmap = await _getBitmapFromAsset(assetPath);
+      await _notificationsPlugin.cancel(1001);
+      for (int i = 0; i < 30; i++) {
+        await _notificationsPlugin.cancel(10000 + i);
+      }
+
+      final streakIcon = _drawableIcon(isEn ? 'notif_streak_en' : 'notif_streak_fr');
 
       final title = isEn
           ? '🔥 Protect your $streakDays-day Streak!'
           : '🔥 Protégez votre Série de $streakDays jour${streakDays > 1 ? 's' : ''} !';
 
       final body = isEn
-          ? 'Complete a step tonight to keep your flame alive and earn +30 XP.'
-          : 'Validez une étape ce soir pour conserver votre flamme et gagner +30 XP.';
+          ? 'Complete a step today to keep your flame alive and earn +30 XP.'
+          : 'Validez une étape aujourd\'hui pour conserver votre flamme et gagner +30 XP.';
 
-      await _notificationsPlugin.zonedSchedule(
-        1001,
-        title,
-        body,
-        _nextInstanceOfTime(hour, minute),
-        NotificationDetails(
-          android: AndroidNotificationDetails(
-            'streak_channel',
-            'Rappels de Série 🔥',
-            channelDescription: 'Notifications pour éviter de perdre votre streak',
-            importance: Importance.high,
-            priority: Priority.high,
-            largeIcon: streakBitmap,
-            styleInformation: BigTextStyleInformation(body),
+      if (frequency == 'every_two_days') {
+        tz.TZDateTime scheduledDate = _nextInstanceOfTime(hour, minute);
+        for (int i = 0; i < 15; i++) {
+          await _zonedScheduleWithFallback(
+            id: 10000 + i,
+            title: title,
+            body: body,
+            scheduledDate: scheduledDate,
+            notificationDetails: NotificationDetails(
+              android: AndroidNotificationDetails(
+                'streak_channel',
+                'Rappels de Série 🔥',
+                channelDescription: 'Notifications de rappel de série tous les 2 jours',
+                importance: Importance.high,
+                priority: Priority.high,
+                largeIcon: streakIcon,
+                styleInformation: BigTextStyleInformation(body),
+              ),
+              iOS: const DarwinNotificationDetails(),
+            ),
+          );
+          scheduledDate = scheduledDate.add(const Duration(days: 2));
+        }
+        debugPrint('⏰ [NOTIFICATION PROGRAMMÉE] Rappel tous les 2 jours à ${hour.toString().padLeft(2, '0')}:${minute.toString().padLeft(2, '0')}');
+      } else {
+        await _zonedScheduleWithFallback(
+          id: 1001,
+          title: title,
+          body: body,
+          scheduledDate: _nextInstanceOfTime(hour, minute),
+          notificationDetails: NotificationDetails(
+            android: AndroidNotificationDetails(
+              'streak_channel',
+              'Rappels de Série 🔥',
+              channelDescription: 'Notifications quotidiennes pour votre streak',
+              importance: Importance.high,
+              priority: Priority.high,
+              largeIcon: streakIcon,
+              styleInformation: BigTextStyleInformation(body),
+            ),
+            iOS: const DarwinNotificationDetails(),
           ),
-          iOS: const DarwinNotificationDetails(),
-        ),
-        androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
-        uiLocalNotificationDateInterpretation:
-            UILocalNotificationDateInterpretation.absoluteTime,
-        matchDateTimeComponents: DateTimeComponents.time,
-      );
-      debugPrint('⏰ [NOTIFICATION PROGRAMMÉE] Rappel de série à $hour:$minute ($assetPath)');
+          matchDateTimeComponents: DateTimeComponents.time,
+        );
+        debugPrint('⏰ [NOTIFICATION PROGRAMMÉE] Rappel quotidien à ${hour.toString().padLeft(2, '0')}:${minute.toString().padLeft(2, '0')}');
+      }
     } catch (e) {
       debugPrint('⚠️ [NOTIFICATION SCHEDULE FAIL] $e');
     }
@@ -116,10 +275,7 @@ class NotificationService {
     bool isEn = false,
   }) async {
     try {
-      final assetPath = isEn
-          ? 'Assets/Focus_time_english .png'
-          : 'Assets/goalify_notification_focus.png';
-      final focusBitmap = await _getBitmapFromAsset(assetPath);
+      final focusIcon = _drawableIcon(isEn ? 'notif_focus_en' : 'notif_focus_fr');
 
       final defaultTitle = isEn ? 'Your quarterly ambition' : 'Votre ambition du trimestre';
       final currentGoalTitle = goalTitle.isNotEmpty ? goalTitle : defaultTitle;
@@ -129,76 +285,67 @@ class NotificationService {
           ? 'Take 15 minutes today to make progress on: "$currentGoalTitle"'
           : 'Prenez 15 minutes aujourd\'hui pour progresser sur : « $currentGoalTitle »';
 
-      await _notificationsPlugin.zonedSchedule(
-        1002,
-        title,
-        body,
-        _nextInstanceOfTime(hour, minute),
-        NotificationDetails(
+      await _zonedScheduleWithFallback(
+        id: 1002,
+        title: title,
+        body: body,
+        scheduledDate: _nextInstanceOfTime(hour, minute),
+        notificationDetails: NotificationDetails(
           android: AndroidNotificationDetails(
             'focus_channel',
             'Rappels de Focus 🎯',
             channelDescription: 'Notifications matinales pour vos objectifs',
             importance: Importance.defaultImportance,
             priority: Priority.defaultPriority,
-            largeIcon: focusBitmap,
+            largeIcon: focusIcon,
             styleInformation: BigTextStyleInformation(body),
           ),
           iOS: const DarwinNotificationDetails(),
         ),
-        androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
-        uiLocalNotificationDateInterpretation:
-            UILocalNotificationDateInterpretation.absoluteTime,
         matchDateTimeComponents: DateTimeComponents.time,
       );
-      debugPrint('⏰ [NOTIFICATION PROGRAMMÉE] Focus matinal à $hour:$minute ($assetPath)');
+      debugPrint('⏰ [NOTIFICATION PROGRAMMÉE] Focus matinal à $hour:$minute');
     } catch (e) {
       debugPrint('⚠️ [NOTIFICATION SCHEDULE FAIL] $e');
     }
   }
 
-  // 3. Rappel du Dimanche Soir (🗓️ 19h00)
+  // 3. Rappel Obligatoire du Dimanche Soir (🗓️ 20h00)
   static Future<void> scheduleSundayResetReminder({
-    int hour = 19,
+    int hour = 20, // 20h00 obligatoire
     int minute = 0,
     bool isEn = false,
   }) async {
     try {
-      final assetPath = isEn
-          ? 'Assets/Focus_time_english .png'
-          : 'Assets/goalify_notification_focus.png';
-      final sundayBitmap = await _getBitmapFromAsset(assetPath);
+      final sundayIcon = _drawableIcon(isEn ? 'notif_focus_en' : 'notif_focus_fr');
 
-      final title = isEn ? '🗓️ Sunday Evening Ritual' : '🗓️ Rituel du Dimanche Soir';
+      final title = isEn ? '🗓️ Sunday Evening Ritual (8:00 PM)' : '🗓️ Rituel Obligatoire du Dimanche (20h00)';
       final body = isEn
           ? 'Now is the perfect time to frame your SMART goals for the week with your Master Mentor.'
           : 'C\'est le moment idéal pour cadrer vos objectifs SMART de la semaine avec le Maître Stratège.';
 
-      await _notificationsPlugin.zonedSchedule(
-        1003,
-        title,
-        body,
-        _nextInstanceOfSundayTime(hour, minute),
-        NotificationDetails(
+      await _zonedScheduleWithFallback(
+        id: 1003,
+        title: title,
+        body: body,
+        scheduledDate: _nextInstanceOfSundayTime(20, 0), // 20h00 obligatoire
+        notificationDetails: NotificationDetails(
           android: AndroidNotificationDetails(
             'sunday_channel',
             'Rituel du Dimanche 🗓️',
-            channelDescription: 'Notifications de planification hebdomadaire',
-            importance: Importance.defaultImportance,
-            priority: Priority.defaultPriority,
-            largeIcon: sundayBitmap,
+            channelDescription: 'Rappel hebdomadaire obligatoire du dimanche 20h00',
+            importance: Importance.high,
+            priority: Priority.high,
+            largeIcon: sundayIcon,
             styleInformation: BigTextStyleInformation(body),
           ),
           iOS: const DarwinNotificationDetails(),
         ),
-        androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
-        uiLocalNotificationDateInterpretation:
-            UILocalNotificationDateInterpretation.absoluteTime,
         matchDateTimeComponents: DateTimeComponents.dayOfWeekAndTime,
       );
-      debugPrint('⏰ [NOTIFICATION PROGRAMMÉE] Rituel du dimanche à $hour:$minute');
+      debugPrint('⏰ [NOTIFICATION DIMANCHE OBLIGATOIRE] Programmé pour Dimanche à 20:00');
     } catch (e) {
-      debugPrint('⚠️ [NOTIFICATION SCHEDULE FAIL] $e');
+      debugPrint('⚠️ [NOTIFICATION SUNDAY FAIL] $e');
     }
   }
 
@@ -208,10 +355,7 @@ class NotificationService {
     bool isEn = false,
   }) async {
     try {
-      final assetPath = isEn
-          ? 'Assets/Level_up_eng.png'
-          : 'Assets/goalify_notification_victory.png';
-      final victoryBitmap = await _getBitmapFromAsset(assetPath);
+      final victoryIcon = _drawableIcon(isEn ? 'notif_victory_en' : 'notif_victory_fr');
 
       final title = isEn
           ? '🏆 CONGRATULATIONS! LEVEL $newLevel REACHED!'
@@ -232,13 +376,13 @@ class NotificationService {
             channelDescription: 'Notifications lors d\'un passage de niveau',
             importance: Importance.high,
             priority: Priority.high,
-            largeIcon: victoryBitmap,
+            largeIcon: victoryIcon,
             styleInformation: BigTextStyleInformation(body),
           ),
           iOS: const DarwinNotificationDetails(),
         ),
       );
-      debugPrint('🎉 [NOTIFICATION LEVEL UP] Niveau $newLevel célébré avec $assetPath !');
+      debugPrint('🎉 [NOTIFICATION LEVEL UP] Niveau $newLevel célébré !');
     } catch (e) {
       debugPrint('⚠️ [NOTIFICATION LEVEL UP FAIL] $e');
     }
@@ -251,7 +395,7 @@ class NotificationService {
     bool isEn = false,
   }) async {
     try {
-      final mascotBitmap = await _getBitmapFromAsset('Assets/Gardienne chibi à la clé magique.png');
+      final mascotIcon = _drawableIcon('notif_mascot');
 
       final title = goalTitle != null && goalTitle.isNotEmpty
           ? (isEn ? '💡 Master Tip on "$goalTitle"' : '💡 Conseil du Maître sur « $goalTitle »')
@@ -268,7 +412,7 @@ class NotificationService {
             channelDescription: 'Astuces et conseils du mentor IA',
             importance: Importance.high,
             priority: Priority.high,
-            largeIcon: mascotBitmap,
+            largeIcon: mascotIcon,
             styleInformation: BigTextStyleInformation(advice),
           ),
           iOS: const DarwinNotificationDetails(),
@@ -277,6 +421,45 @@ class NotificationService {
       debugPrint('💡 [NOTIFICATION MENTOR TIP] Conseil envoyé avec avatar latéral');
     } catch (e) {
       debugPrint('⚠️ [NOTIFICATION MENTOR TIP FAIL] $e');
+    }
+  }
+
+  // 6. Rappel de Fin d'Essai Gratuit 7 Jours (Programmé à J+5, soit 48h avant la fin)
+  static Future<void> scheduleTrialEndingReminder({bool isEn = false}) async {
+    try {
+      final mascotIcon = _drawableIcon('notif_mascot');
+
+      final title = isEn
+          ? '🎁 Your Goalify 7-day free trial is ending soon!'
+          : '🎁 Votre essai gratuit Goalify de 7 jours se termine bientôt !';
+
+      final body = isEn
+          ? 'Only 48 hours left of your free trial. Keep your momentum going with your Master Mentor!'
+          : 'Plus que 48h d\'essai offert. Conservez votre élan et continuez votre progression avec le Maître Stratège !';
+
+      final scheduledDate = tz.TZDateTime.now(tz.local).add(const Duration(days: 5));
+
+      await _zonedScheduleWithFallback(
+        id: 3001,
+        title: title,
+        body: body,
+        scheduledDate: scheduledDate,
+        notificationDetails: NotificationDetails(
+          android: AndroidNotificationDetails(
+            'trial_channel',
+            'Fin d\'essai gratuit 🎁',
+            channelDescription: 'Rappel 48h avant la fin de l\'essai offert',
+            importance: Importance.high,
+            priority: Priority.high,
+            largeIcon: mascotIcon,
+            styleInformation: BigTextStyleInformation(body),
+          ),
+          iOS: const DarwinNotificationDetails(),
+        ),
+      );
+      debugPrint('⏰ [NOTIFICATION TRIAL ENDING] Rappel de fin d\'essai programmé à J+5');
+    } catch (e) {
+      debugPrint('⚠️ [NOTIFICATION TRIAL ENDING FAIL] $e');
     }
   }
 
